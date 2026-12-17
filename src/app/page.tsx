@@ -1,3 +1,4 @@
+import { DepartmentsSection } from "@/components/home/departments-section";
 import { FeaturedDoctors } from "@/components/home/featured-doctors";
 import { Hero } from "@/components/home/hero";
 
@@ -8,6 +9,7 @@ export default function HomePage() {
     <>
       <Hero />
       <FeaturedDoctors />
+      <DepartmentsSection />
     </>
   );
 }
