@@ -15,3 +15,23 @@ export function getInitials(name: string) {
 export function formatFee(amount: number) {
   return `৳${amount.toLocaleString("en-US")}`;
 }
+
+/**
+ * ISO date-time -> "Fri, 18 Dec · 4:30 PM", always in Bangladesh time,
+ * so the server and the browser render exactly the same text.
+ */
+export function formatSlot(iso: string) {
+  const date = new Date(iso);
+  const day = date.toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "Asia/Dhaka",
+  });
+  const time = date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Dhaka",
+  });
+  return `${day} · ${time}`;
+}

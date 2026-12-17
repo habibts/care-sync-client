@@ -1,3 +1,4 @@
+import { FeaturedDoctors } from "@/components/home/featured-doctors";
 import { Hero } from "@/components/home/hero";
 
 // Home page. Each section is its own component in src/components/home;
@@ -6,6 +7,7 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <FeaturedDoctors />
     </>
   );
 }
