@@ -10,3 +10,8 @@ export function getInitials(name: string) {
     .join("")
     .toUpperCase();
 }
+
+/** 1500 -> "৳1,500" (Bangladeshi taka) */
+export function formatFee(amount: number) {
+  return `৳${amount.toLocaleString("en-US")}`;
+}
