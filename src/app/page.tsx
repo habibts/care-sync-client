@@ -5,14 +5,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 // Temporary theme preview. The real home page replaces this in Step 7.
 
 const swatches = [
+  { name: "Brand gradient", className: "bg-brand-gradient" },
   { name: "Primary", className: "bg-primary" },
-  { name: "Secondary", className: "bg-secondary" },
   { name: "Highlight", className: "bg-highlight" },
+  { name: "Secondary", className: "bg-secondary" },
   { name: "Success", className: "bg-success" },
   { name: "Warning", className: "bg-warning" },
   { name: "Destructive", className: "bg-destructive" },
   { name: "Muted", className: "bg-muted" },
-  { name: "Card", className: "bg-card" },
 ];
 
 export default function ThemePreviewPage() {
@@ -44,7 +44,9 @@ export default function ThemePreviewPage() {
             <CardDescription>Headings use Plus Jakarta Sans, body text uses Geist.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
-            <h3 className="text-3xl font-bold">Find the right specialist</h3>
+            <h3 className="text-3xl font-bold">
+              Find the <span className="text-brand-gradient">right specialist</span>
+            </h3>
             <p className="text-muted-foreground">
               Book verified cardiologists, neurologists and pediatricians with guaranteed
               consultation slots and transparent fees.
@@ -71,10 +73,10 @@ export default function ThemePreviewPage() {
               </Button>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Badge className="bg-warning/15 text-warning">Pending</Badge>
-              <Badge className="bg-primary/15 text-primary">Confirmed</Badge>
-              <Badge className="bg-success/15 text-success">Completed</Badge>
-              <Badge className="bg-destructive/15 text-destructive">Cancelled</Badge>
+              <Badge className="bg-warning/20 text-warning-foreground">Pending</Badge>
+              <Badge className="bg-secondary text-secondary-foreground">Confirmed</Badge>
+              <Badge className="bg-success/15 text-success-foreground">Completed</Badge>
+              <Badge className="bg-destructive/10 text-destructive">Cancelled</Badge>
             </div>
           </CardContent>
         </Card>

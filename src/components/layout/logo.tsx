@@ -10,11 +10,11 @@ export function Logo({ className }: { className?: string }) {
       aria-label="CareSync home"
       className={cn("flex items-center gap-2 font-heading text-lg font-bold", className)}
     >
-      <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/30">
+      <span className="grid size-9 place-items-center rounded-xl bg-brand-gradient text-primary-foreground shadow-md shadow-primary/25">
         <HeartPulse className="size-5" strokeWidth={2.25} />
       </span>
       <span>
-        Care<span className="text-primary">Sync</span>
+        Care<span className="text-brand-gradient">Sync</span>
       </span>
     </Link>
   );
