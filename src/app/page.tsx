@@ -1,5 +1,3 @@
-import { HeartPulse } from "lucide-react";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,19 +18,11 @@ const swatches = [
 export default function ThemePreviewPage() {
   return (
     <div className="container-page py-12">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <span className="grid size-11 place-items-center rounded-xl bg-primary text-primary-foreground">
-            <HeartPulse className="size-6" />
-          </span>
-          <div>
-            <h1 className="text-2xl font-bold">CareSync theme preview</h1>
-            <p className="text-sm text-muted-foreground">
-              Colors, fonts and dark mode. Use the toggle to switch themes.
-            </p>
-          </div>
-        </div>
-        <ThemeToggle />
+      <div>
+        <h1 className="text-2xl font-bold">CareSync theme preview</h1>
+        <p className="text-sm text-muted-foreground">
+          Colors, fonts and dark mode. Use the toggle in the navbar to switch themes.
+        </p>
       </div>
 
       <section className="mt-10">
