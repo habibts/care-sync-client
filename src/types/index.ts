@@ -1,0 +1,57 @@
+// Shared types. These mirror the shapes the Express API will return,
+// so the UI can switch from sample data to real data without changes.
+
+export type Role = "patient" | "operator" | "admin";
+
+export interface SessionUser {
+  id: string;
+  name: string;
+  email: string;
+  image?: string | null;
+  role: Role;
+}
+
+export interface Department {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  icon: string; // Lucide icon name, e.g. "HeartPulse"
+  doctorCount: number;
+  commonConditions: string[];
+}
+
+export type ConsultationMode = "in-person" | "online";
+
+export interface DoctorSummary {
+  _id: string;
+  name: string;
+  image: string;
+  specialization: string;
+  department: { name: string; slug: string };
+  clinic: { name: string };
+  city: string;
+  qualifications: string[];
+  experienceYears: number;
+  consultationFee: number; // in BDT
+  avgRating: number;
+  reviewCount: number;
+  isVerifiedBadge: boolean;
+  modes: ConsultationMode[];
+  nextAvailable: string; // ISO date-time of the next open slot
+}
+
+export interface Testimonial {
+  _id: string;
+  patientName: string;
+  location: string;
+  rating: number;
+  comment: string;
+  doctorName: string;
+  department: string;
+}
+
+export interface TrustMetric {
+  value: string;
+  label: string;
+}

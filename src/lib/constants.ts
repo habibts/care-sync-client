@@ -1,0 +1,49 @@
+// Site-wide settings used by the navbar, footer, contact page and metadata.
+
+export const siteConfig = {
+  name: "CareSync",
+  tagline: "Next-Gen Telehealth & Specialist Care",
+  description:
+    "Find verified specialists, book guaranteed consultation slots, pay securely, and get AI-guided health triage — in person or online.",
+  supportPhone: "+880 9610-227797",
+  emergencyPhone: "999",
+  supportEmail: "support@caresync.com.bd",
+  address: "House 42, Road 11, Banani, Dhaka 1213",
+} as const;
+
+/** Navbar links, in the order the assignment lists them */
+export const mainNav = [
+  { label: "Home", href: "/" },
+  { label: "Find Specialists", href: "/doctors" },
+  { label: "Clinics & Departments", href: "/clinics-departments" },
+  { label: "How It Works", href: "/how-it-works" },
+  { label: "AI Health Assistant", href: "/ai-assistant" },
+] as const;
+
+export const footerNav = {
+  platform: [
+    { label: "Find Specialists", href: "/doctors" },
+    { label: "Clinics & Departments", href: "/clinics-departments" },
+    { label: "AI Health Assistant", href: "/ai-assistant" },
+    { label: "How It Works", href: "/how-it-works" },
+  ],
+  company: [
+    { label: "About Us", href: "/about" },
+    { label: "Contact & Support", href: "/contact" },
+    { label: "Join as a Doctor", href: "/register?role=operator" },
+  ],
+} as const;
+
+export const socialLinks = [
+  { label: "X", href: "https://x.com", icon: "x" },
+  { label: "Facebook", href: "https://facebook.com", icon: "facebook" },
+  { label: "LinkedIn", href: "https://linkedin.com", icon: "linkedin" },
+  { label: "YouTube", href: "https://youtube.com", icon: "youtube" },
+] as const;
+
+/** Dashboard home for each role, used by the navbar dropdown and redirects */
+export const dashboardRoutes = {
+  patient: "/dashboard/patient",
+  operator: "/dashboard/operator",
+  admin: "/dashboard/admin",
+} as const;
