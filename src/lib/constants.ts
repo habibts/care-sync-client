@@ -12,12 +12,14 @@ export const siteConfig = {
 } as const;
 
 /** Navbar links, in the order the assignment lists them */
+// shortLabel is shown in the navbar on medium-wide screens (1024–1279px)
+// so all five links fit; the full label is used everywhere else.
 export const mainNav = [
-  { label: "Home", href: "/" },
-  { label: "Find Specialists", href: "/doctors" },
-  { label: "Clinics & Departments", href: "/clinics-departments" },
-  { label: "How It Works", href: "/how-it-works" },
-  { label: "AI Health Assistant", href: "/ai-assistant" },
+  { label: "Home", shortLabel: "Home", href: "/" },
+  { label: "Find Specialists", shortLabel: "Specialists", href: "/doctors" },
+  { label: "Clinics & Departments", shortLabel: "Clinics", href: "/clinics-departments" },
+  { label: "How It Works", shortLabel: "How It Works", href: "/how-it-works" },
+  { label: "AI Health Assistant", shortLabel: "AI Assistant", href: "/ai-assistant" },
 ] as const;
 
 export const footerNav = {

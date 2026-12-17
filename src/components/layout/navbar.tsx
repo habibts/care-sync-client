@@ -53,8 +53,8 @@ export function Navbar({ user }: { user: SessionUser | null }) {
       <nav className="container-page flex h-16 items-center justify-between gap-4" aria-label="Main">
         <Logo />
 
-        {/* Desktop links (xl and up; five links + auth buttons need ~1280px) */}
-        <ul className="hidden items-center gap-1 xl:flex">
+        {/* Desktop links (lg and up; short labels between 1024 and 1279px so they fit) */}
+        <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
           {mainNav.map((link) => {
             const active = isActive(pathname, link.href);
             return (
@@ -63,11 +63,12 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                    "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm xl:px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                     active && "bg-secondary text-secondary-foreground hover:bg-secondary",
                   )}
                 >
-                  {link.label}
+                  <span className="xl:hidden">{link.shortLabel}</span>
+                  <span className="hidden xl:inline">{link.label}</span>
                 </Link>
               </li>
             );
@@ -90,10 +91,10 @@ export function Navbar({ user }: { user: SessionUser | null }) {
             </div>
           )}
 
-          {/* Slide-out menu (below the xl breakpoint) */}
+          {/* Slide-out menu (below the lg breakpoint) */}
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-lg" className="xl:hidden" aria-label="Open menu">
+              <Button variant="ghost" size="icon-lg" className="lg:hidden" aria-label="Open menu">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
