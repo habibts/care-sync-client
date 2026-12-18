@@ -55,3 +55,37 @@ export interface TrustMetric {
   value: string;
   label: string;
 }
+
+/** Everything shown on a doctor's profile page (summary fields + details). */
+export interface DoctorProfile extends DoctorSummary {
+  bio: string;
+  languages: string[];
+  qualificationDetails: { short: string; full: string }[];
+  expertise: string[];
+}
+
+/** One bookable time. isBooked = already taken by another patient. */
+export interface TimeSlot {
+  _id: string;
+  start: string; // ISO date-time
+  label: string; // e.g. "4:30 PM" (Bangladesh time)
+  isBooked: boolean;
+}
+
+/** All slots for one day, with labels already formatted. */
+export interface SlotDay {
+  date: string; // YYYY-MM-DD
+  weekday: string; // "Fri"
+  day: string; // "18"
+  month: string; // "Dec"
+  slots: TimeSlot[];
+}
+
+export interface DoctorReview {
+  _id: string;
+  patientName: string;
+  rating: number;
+  comment: string;
+  date: string; // ISO date
+  mode: ConsultationMode;
+}
