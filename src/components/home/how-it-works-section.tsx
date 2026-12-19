@@ -1,47 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, CreditCard, type LucideIcon, Search, Video } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
-
-type Step = {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  tag: string;
-};
-
-// The four stages of a booking, from search to consultation.
-const steps: Step[] = [
-  {
-    icon: Search,
-    title: "Find the right specialist",
-    description:
-      "Search by department, city, fee or rating, or describe your symptoms to the AI assistant for a suggestion.",
-    tag: "AI-guided search",
-  },
-  {
-    icon: CalendarCheck,
-    title: "Pick a guaranteed slot",
-    description:
-      "See real-time availability and lock a time that suits you. Each slot can only be booked by one patient.",
-    tag: "No double booking",
-  },
-  {
-    icon: CreditCard,
-    title: "Pay securely",
-    description:
-      "Pay the consultation fee with bKash, Nagad, cards or net banking through SSLCommerz. Your booking is confirmed instantly.",
-    tag: "SSLCommerz secured",
-  },
-  {
-    icon: Video,
-    title: "Consult and follow up",
-    description:
-      "Visit the clinic or join an online consultation, then find your prescription and visit history in your dashboard.",
-    tag: "In-person or online",
-  },
-];
+import { patientSteps as steps } from "@/data/how-it-works";
 
 /**
  * Static section: the 4-step booking journey.
