@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bot } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { AiHelpBanner } from "@/components/shared/ai-help-banner";
 import { DepartmentIcon } from "@/components/shared/department-icon";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
@@ -62,7 +63,7 @@ export function DepartmentsSection() {
                 <p className="mt-auto flex items-center justify-between border-t pt-4 text-sm">
                   <span>
                     <span className="font-semibold text-foreground">{department.doctorCount}</span>{" "}
-                    <span className="text-muted-foreground">verified specialists</span>
+                    <span className="text-muted-foreground">specialists</span>
                   </span>
                   <span className="font-medium text-primary">View doctors</span>
                 </p>
@@ -71,32 +72,12 @@ export function DepartmentsSection() {
           ))}
         </div>
 
-        {/* Help for patients who don't know which department they need */}
         <Reveal className="mt-10">
-          <div className="flex flex-col items-start gap-5 rounded-2xl border bg-card p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-highlight/15 text-highlight">
-                <Bot className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-heading text-lg font-semibold">Not sure which department you need?</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Describe your symptoms to our AI Health Assistant and get a department suggestion in
-                  seconds.
-                </p>
-              </div>
-            </div>
-            <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
-              <Button variant="outline" size="lg" asChild>
-                <Link href="/clinics-departments">All departments</Link>
-              </Button>
-              <Button size="lg" asChild>
-                <Link href="/ai-assistant">
-                  Ask the AI Assistant <ArrowRight />
-                </Link>
-              </Button>
-            </div>
-          </div>
+          <AiHelpBanner>
+            <Button variant="outline" size="lg" asChild>
+              <Link href="/clinics-departments">All departments</Link>
+            </Button>
+          </AiHelpBanner>
         </Reveal>
       </div>
     </section>

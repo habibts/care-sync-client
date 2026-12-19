@@ -53,7 +53,7 @@ export default async function DoctorsPage({
             Find specialists
           </p>
           <h1 className="mt-3 text-3xl font-bold text-balance sm:text-4xl">
-            {department ? `${department.name} specialists` : "All verified specialists"}
+            {department ? `${department.name} specialists` : "All specialists"}
             {query.city && ` in ${query.city}`}
           </h1>
           <p className="mt-3 max-w-2xl text-muted-foreground">

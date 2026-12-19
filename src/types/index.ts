@@ -89,3 +89,12 @@ export interface DoctorReview {
   date: string; // ISO date
   mode: ConsultationMode;
 }
+
+export interface Clinic {
+  _id: string;
+  name: string;
+  city: string;
+  departments: string[];
+  doctorCount: number;
+  modes: ConsultationMode[];
+}

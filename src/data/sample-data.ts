@@ -3,7 +3,7 @@
 // (the comment above each export names the future endpoint).
 // Doctors, clinics and patients here are fictional.
 
-import type { Department, DoctorSummary, Testimonial, TrustMetric } from "@/types";
+import type { Clinic, Department, DoctorSummary, Testimonial, TrustMetric } from "@/types";
 
 // Future: GET /api/departments
 export const departments: Department[] = [
@@ -13,7 +13,7 @@ export const departments: Department[] = [
     slug: "cardiology",
     description: "Heart rhythm, blood pressure, chest pain and heart failure care.",
     icon: "HeartPulse",
-    doctorCount: 18,
+    doctorCount: 3,
     commonConditions: ["Hypertension", "Chest pain", "Arrhythmia"],
   },
   {
@@ -22,7 +22,7 @@ export const departments: Department[] = [
     slug: "neurology",
     description: "Migraine, seizures, stroke recovery and nerve disorders.",
     icon: "Brain",
-    doctorCount: 11,
+    doctorCount: 2,
     commonConditions: ["Migraine", "Epilepsy", "Stroke"],
   },
   {
@@ -31,7 +31,7 @@ export const departments: Department[] = [
     slug: "pediatrics",
     description: "Newborn checks, vaccinations, growth and childhood illness.",
     icon: "Baby",
-    doctorCount: 15,
+    doctorCount: 2,
     commonConditions: ["Fever", "Asthma", "Vaccination"],
   },
   {
@@ -40,7 +40,7 @@ export const departments: Department[] = [
     slug: "dermatology",
     description: "Acne, eczema, psoriasis, allergies and hair or nail problems.",
     icon: "ScanFace",
-    doctorCount: 9,
+    doctorCount: 2,
     commonConditions: ["Acne", "Eczema", "Psoriasis"],
   },
   {
@@ -49,7 +49,7 @@ export const departments: Department[] = [
     slug: "orthopedics",
     description: "Joint pain, fractures, back pain and sports injuries.",
     icon: "Bone",
-    doctorCount: 12,
+    doctorCount: 2,
     commonConditions: ["Back pain", "Arthritis", "Fracture"],
   },
   {
@@ -58,7 +58,7 @@ export const departments: Department[] = [
     slug: "general-medicine",
     description: "First point of care for fever, infections and chronic illness.",
     icon: "Stethoscope",
-    doctorCount: 24,
+    doctorCount: 3,
     commonConditions: ["Diabetes", "Fever", "Thyroid"],
   },
 ];
@@ -363,3 +363,19 @@ const otherDoctors: DoctorSummary[] = [
 
 // Future: GET /api/doctors (verified and approved doctors, filtered and paginated on the server)
 export const allDoctors: DoctorSummary[] = [...featuredDoctors, ...otherDoctors];
+
+// Future: GET /api/clinics
+// Built from the doctors above, so clinic, department and doctor numbers always agree.
+export const clinics: Clinic[] = [...new Set(allDoctors.map((doctor) => doctor.clinic.name))]
+  .map((name) => {
+    const doctors = allDoctors.filter((doctor) => doctor.clinic.name === name);
+    return {
+      _id: `clinic-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      name,
+      city: doctors[0].city,
+      departments: [...new Set(doctors.map((doctor) => doctor.department.name))],
+      doctorCount: doctors.length,
+      modes: [...new Set(doctors.flatMap((doctor) => doctor.modes))],
+    };
+  })
+  .sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
