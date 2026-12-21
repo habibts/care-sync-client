@@ -9,6 +9,9 @@ export const siteConfig = {
   emergencyPhone: "999",
   supportEmail: "support@caresync.com.bd",
   address: "House 42, Road 11, Banani, Dhaka 1213",
+  supportHours: "Every day, 8:00 AM to 10:00 PM",
+  // Banani Road 11, used by the map on the contact page
+  map: { lat: 23.7902, lng: 90.4066 },
 } as const;
 
 /** Navbar links, in the order the assignment lists them */
