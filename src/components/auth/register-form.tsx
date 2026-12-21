@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Check, Circle, Stethoscope, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/auth/password-input";
+import { PhotoField } from "@/components/auth/photo-field";
 import { ChoiceCards } from "@/components/shared/choice-cards";
+import { DocumentPicker } from "@/components/shared/document-picker";
 import { FormField } from "@/components/shared/form-field";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormFields } from "@/hooks/use-form-fields";
-import { getInitials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { isEmail, isHttpsUrl, isStrongPassword, passwordRules } from "@/lib/validation";
 import type { Role } from "@/types";
@@ -25,9 +25,9 @@ const roles = [
 
 export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
   const [role, setRole] = useState<SignUpRole>(defaultRole);
-  // Set when the person leaves the field, so half-typed addresses aren't loaded.
-  const [photoUrl, setPhotoUrl] = useState("");
-  const { fields, showErrors, bind, fieldProps } = useFormFields("register", {
+  const [photo, setPhoto] = useState<File>();
+  const [license, setLicense] = useState<File>();
+  const { fields, setField, showErrors, bind, fieldProps } = useFormFields("register", {
     name: "",
     email: "",
     password: "",
@@ -48,7 +48,8 @@ export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
     if (!isValid) return;
 
     // TODO (auth step): authClient.signUp.email() with the role, then go to the `redirect`
-    // page from the URL or to the person's dashboard.
+    // page from the URL or to the person's dashboard. Send the photo and license files to our
+    // server, which stores them and saves only their links with the account.
     toast.info("Your details look good, but accounts can't be created yet.", {
       description: "Sign-up will work once CareSync's login system is set up.",
     });
@@ -65,12 +66,6 @@ export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
           value={role}
           onChange={setRole}
         />
-        {role === "operator" && (
-          <p className="mt-2.5 text-sm text-muted-foreground">
-            After you sign up, we&apos;ll ask for your medical license. An admin reviews it before
-            patients can see your profile.
-          </p>
-        )}
       </div>
 
       <FormField {...fieldProps("name")} label="Full name">
@@ -103,27 +98,26 @@ export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
         </ul>
       </FormField>
 
-      <FormField {...fieldProps("image")} label="Profile image URL" optional>
-        <div className="flex items-center gap-3">
-          <Avatar className="size-11">
-            {photoUrl && <AvatarImage src={photoUrl} alt="Your profile image" />}
-            <AvatarFallback>
-              {fields.name.trim() ? getInitials(fields.name) : <UserRound className="size-5" />}
-            </AvatarFallback>
-          </Avatar>
-          <Input
-            {...bind("image")}
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-            placeholder="https://"
-            onBlur={(event) =>
-              setPhotoUrl(isHttpsUrl(event.target.value) ? event.target.value.trim() : "")
-            }
-            className="h-11"
-          />
+      {role === "operator" && (
+        <div role="group" aria-labelledby="license-label">
+          <p id="license-label" className="text-sm font-medium">
+            Medical license
+          </p>
+          <p className="mt-1 mb-3 text-sm text-muted-foreground">
+            An admin checks it before patients can see your profile. You can also add it later.
+          </p>
+          <DocumentPicker label="Upload license" file={license} onChange={setLicense} />
         </div>
-      </FormField>
+      )}
+
+      <PhotoField
+        name={fields.name}
+        file={photo}
+        onFileChange={setPhoto}
+        inputProps={bind("image")}
+        linkError={fieldProps("image").error}
+        onLinkClear={() => setField("image", "")}
+      />
 
       <Button type="submit" className="h-11 w-full">
         {role === "operator" ? "Create doctor account" : "Create account"}

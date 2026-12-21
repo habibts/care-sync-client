@@ -1,15 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Paperclip, Plus, Trash2, X } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { DocumentPicker } from "@/components/shared/document-picker";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { PatientVisit, Prescription } from "@/types";
 
-const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png"];
-const MAX_FILE_MB = 5;
 const NOTES_LIMIT = 1000;
 
 type Row = Prescription["medicines"][number] & { key: number };
@@ -23,11 +22,10 @@ export function ConsultationForm({
   onComplete: (result: Pick<PatientVisit, "prescription" | "attachment">) => void;
 }) {
   const nextKey = useRef(1);
-  const fileInput = useRef<HTMLInputElement>(null);
   const [rows, setRows] = useState<Row[]>([{ key: 0, name: "", dosage: "", duration: "" }]);
   const [advice, setAdvice] = useState("");
   const [file, setFile] = useState<File>();
-  const [errors, setErrors] = useState<{ medicines?: string; advice?: string; file?: string }>({});
+  const [errors, setErrors] = useState<{ medicines?: string; advice?: string }>({});
 
   const adviceId = `${visitId}-advice`;
   const isBlank = (row: Row) => !row.name.trim() && !row.dosage.trim() && !row.duration.trim();
@@ -36,18 +34,6 @@ export function ConsultationForm({
   function updateRow(key: number, field: "name" | "dosage" | "duration", value: string) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, [field]: value } : row)));
     setErrors((current) => ({ ...current, medicines: undefined }));
-  }
-
-  function chooseFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const chosen = event.target.files?.[0];
-    event.target.value = ""; // so the same file can be chosen again
-    if (!chosen) return;
-    let problem: string | undefined;
-    if (!FILE_TYPES.includes(chosen.type)) problem = "Choose a PDF, JPG or PNG file.";
-    else if (chosen.size > MAX_FILE_MB * 1024 * 1024)
-      problem = `Choose a file smaller than ${MAX_FILE_MB} MB.`;
-    setErrors((current) => ({ ...current, file: problem }));
-    if (!problem) setFile(chosen);
   }
 
   function handleSubmit(event: React.FormEvent) {
@@ -155,45 +141,7 @@ export function ConsultationForm({
         />
       </FormField>
 
-      <div>
-        <input
-          ref={fileInput}
-          type="file"
-          accept={FILE_TYPES.join(",")}
-          onChange={chooseFile}
-          className="hidden"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-        <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" onClick={() => fileInput.current?.click()}>
-            <Paperclip aria-hidden="true" /> {file ? "Change file" : "Attach a file"}
-          </Button>
-          {file ? (
-            <span className="flex min-w-0 items-center gap-1 text-sm">
-              <span className="truncate">{file.name}</span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                onClick={() => setFile(undefined)}
-                aria-label={`Remove ${file.name}`}
-              >
-                <X aria-hidden="true" />
-              </Button>
-            </span>
-          ) : (
-            <span className="text-sm text-muted-foreground">
-              PDF, JPG or PNG, up to {MAX_FILE_MB} MB (optional)
-            </span>
-          )}
-        </div>
-        {errors.file && (
-          <p role="alert" className="mt-2 text-sm text-destructive">
-            {errors.file}
-          </p>
-        )}
-      </div>
+      <DocumentPicker label="Attach a file" file={file} onChange={setFile} />
 
       <Button type="submit" size="lg" className="justify-self-start">
         Issue prescription and complete

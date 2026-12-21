@@ -4,22 +4,8 @@ import { useRef, useState } from "react";
 import { ImageUp, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { checkPhoto, PHOTO_MAX_MB, PHOTO_TYPES } from "@/lib/files";
 import { getInitials } from "@/lib/format";
-
-const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-const MAX_SIZE_MB = 2;
-
-/** Returns what is wrong with the file, or undefined if it can be used. */
-async function checkPhoto(file: File): Promise<string | undefined> {
-  if (!ACCEPTED_TYPES.includes(file.type)) return "Choose a JPG, PNG or WebP image.";
-  if (file.size > MAX_SIZE_MB * 1024 * 1024) return `Choose an image smaller than ${MAX_SIZE_MB} MB.`;
-  try {
-    // Opens the image, so a damaged or renamed file is caught here.
-    (await createImageBitmap(file)).close();
-  } catch {
-    return "This image can't be opened. Try another one.";
-  }
-}
 
 /** Shows the current photo and lets the person choose or remove one. */
 export function PhotoPicker({
@@ -58,7 +44,7 @@ export function PhotoPicker({
       <input
         ref={inputRef}
         type="file"
-        accept={ACCEPTED_TYPES.join(",")}
+        accept={PHOTO_TYPES.join(",")}
         onChange={handleFile}
         className="hidden"
         aria-hidden="true"
@@ -87,7 +73,7 @@ export function PhotoPicker({
         )}
       </div>
       <p id="photo-help" className="mt-3 text-xs text-muted-foreground">
-        JPG, PNG or WebP, up to {MAX_SIZE_MB} MB
+        JPG, PNG or WebP, up to {PHOTO_MAX_MB} MB
       </p>
       {error && (
         <p role="alert" className="mt-2 text-sm text-destructive">
