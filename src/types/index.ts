@@ -98,3 +98,12 @@ export interface Clinic {
   doctorCount: number;
   modes: ConsultationMode[];
 }
+
+export interface AssistantReply {
+  text: string;
+  isEmergency: boolean;
+  /** When to stop waiting and get urgent help. */
+  watchFor?: string;
+  department?: Pick<Department, "name" | "slug" | "icon">;
+  doctors?: DoctorSummary[];
+}
