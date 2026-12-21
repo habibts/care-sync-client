@@ -14,11 +14,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { dashboardRoutes } from "@/lib/constants";
+import { dashboardRoutes, roleLabels } from "@/lib/constants";
 import { getInitials } from "@/lib/format";
 import type { SessionUser } from "@/types";
-
-const roleLabel = { patient: "Patient", operator: "Doctor", admin: "Admin" } as const;
 
 /** The second dropdown item changes with the role, as the assignment describes */
 const appointmentsLink = {
@@ -50,7 +48,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
         </Avatar>
         <span className="hidden flex-col items-start leading-tight lg:flex">
           <span className="text-sm font-medium">{user.name}</span>
-          <span className="text-xs text-muted-foreground">{roleLabel[user.role]}</span>
+          <span className="text-xs text-muted-foreground">{roleLabels[user.role]}</span>
         </span>
       </DropdownMenuTrigger>
 
@@ -62,7 +60,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
               {user.email}
             </span>
           </span>
-          <Badge variant="secondary">{roleLabel[user.role]}</Badge>
+          <Badge variant="secondary">{roleLabels[user.role]}</Badge>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>

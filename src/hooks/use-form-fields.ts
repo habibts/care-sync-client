@@ -52,6 +52,11 @@ export function useFormFields<T extends Record<string, string>>(prefix: string, 
     setField,
     showErrors,
     clearErrors: () => setErrors({}),
+    /** Puts every field back to the values the form started with. */
+    reset: () => {
+      setFields(initial);
+      setErrors({});
+    },
     bind,
     controlProps,
     fieldProps,

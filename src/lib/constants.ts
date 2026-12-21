@@ -46,6 +46,9 @@ export const socialLinks = [
   { label: "YouTube", href: "https://youtube.com", icon: "youtube" },
 ] as const;
 
+/** How each role is shown to people */
+export const roleLabels = { patient: "Patient", operator: "Doctor", admin: "Admin" } as const;
+
 /** Dashboard home for each role, used by the navbar dropdown and redirects */
 export const dashboardRoutes = {
   patient: "/dashboard/patient",

@@ -11,6 +11,15 @@ export interface SessionUser {
   role: Role;
 }
 
+/** Everything a person can see and edit on the My Profile page. */
+export interface UserProfile extends SessionUser {
+  phone: string;
+  dateOfBirth: string; // "YYYY-MM-DD"
+  gender: string;
+  city: string;
+  bio: string;
+}
+
 export interface Department {
   _id: string;
   name: string;

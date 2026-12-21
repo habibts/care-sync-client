@@ -2,6 +2,10 @@
 
 export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
 
+/** A Bangladeshi mobile number: 01712345678 or +880 1712-345678. */
+export const isMobileNumber = (value: string) =>
+  /^(\+?880|0)1[3-9]\d{8}$/.test(value.replace(/[\s-]/g, ""));
+
 /** The password rules from the assignment. Shown as a live checklist on the register page. */
 export const passwordRules = [
   { label: "At least 6 characters", test: (value: string) => value.length >= 6 },
