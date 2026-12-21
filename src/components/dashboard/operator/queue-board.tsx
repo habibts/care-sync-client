@@ -21,12 +21,17 @@ export function QueueBoard({ visits: initial, today }: { visits: PatientVisit[];
   const [visits, setVisits] = useState(initial);
   const chosenId = useSearchParams().get("visit");
   const chosen = visits.find((visit) => visit._id === chosenId);
-  // Wide screens always show someone: the patient being seen, or the next one.
-  const shown =
-    chosen ??
-    visits.find((visit) => visit.status === "in-progress") ??
-    visits.find((visit) => visit.status === "confirmed") ??
-    visits[0];
+  // Wide screens always show someone, starting with the patient being seen or the next one.
+  // Chosen once, so finishing a consultation doesn't jump to another patient.
+  const [firstId] = useState(
+    () =>
+      (
+        initial.find((visit) => visit.status === "in-progress") ??
+        initial.find((visit) => visit.status === "confirmed") ??
+        initial[0]
+      )?._id,
+  );
+  const shownId = chosen?._id ?? firstId;
 
   const days = [...new Set(visits.map((visit) => visit.startsAt.slice(0, 10)))];
 
@@ -64,7 +69,7 @@ export function QueueBoard({ visits: initial, today }: { visits: PatientVisit[];
                 .filter((visit) => visit.startsAt.startsWith(day))
                 .map((visit) => {
                   const ModeIcon = visit.mode === "online" ? Video : Hospital;
-                  const isShown = visit._id === shown._id;
+                  const isShown = visit._id === shownId;
                   return (
                     <li key={visit._id}>
                       <Link
@@ -106,9 +111,9 @@ export function QueueBoard({ visits: initial, today }: { visits: PatientVisit[];
         {/* Consultations in progress stay on the page while hidden, so a half-written
             prescription isn't lost when the doctor looks at another patient. */}
         {visits
-          .filter((visit) => visit._id === shown._id || visit.status === "in-progress")
+          .filter((visit) => visit._id === shownId || visit.status === "in-progress")
           .map((visit) => (
-            <div key={visit._id} hidden={visit._id !== shown._id}>
+            <div key={visit._id} hidden={visit._id !== shownId}>
               <VisitDetail visit={visit} onUpdate={(changes) => update(visit._id, changes)} />
             </div>
           ))}

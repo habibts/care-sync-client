@@ -138,7 +138,7 @@ function SlotRow({
   const ModeIcon = slot.mode === "online" ? Video : Hospital;
 
   return (
-    <li className="flex items-center gap-3 px-4 py-3 sm:px-5">
+    <li className="flex min-h-15 items-center gap-3 px-4 py-3 sm:px-5">
       <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-6">
         <p className="font-medium tabular-nums sm:w-44">{time}</p>
         <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground sm:mt-0">

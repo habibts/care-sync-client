@@ -18,7 +18,7 @@ export default function EarningsPage() {
   const numbers = [
     { label: "Earned", value: formatFee(totalRevenue) },
     { label: "Appointments", value: totalAppointments },
-    { label: "Patient rating", value: `${avgRating} / 5` },
+    { label: "Rating, all time", value: `${avgRating} / 5` },
   ];
 
   return (
