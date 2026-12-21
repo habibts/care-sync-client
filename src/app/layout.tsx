@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
-import { Navbar } from "@/components/layout/navbar";
+import { PreviewNavbar } from "@/components/layout/preview-navbar";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -33,8 +33,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-dvh flex-col antialiased">
         <ThemeProvider>
           <TooltipProvider>
-            {/* TODO (auth step): pass the logged-in user from the Better Auth session */}
-            <Navbar user={null} />
+            {/* TODO (auth step): use <Navbar> with the user from the Better Auth session */}
+            <PreviewNavbar />
             <main className="flex-1">{children}</main>
             <Footer />
             <Toaster richColors position="top-center" />

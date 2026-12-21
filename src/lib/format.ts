@@ -35,3 +35,13 @@ export function formatSlot(iso: string) {
   });
   return `${day} · ${time}`;
 }
+
+/** ISO date-time -> "18 Dec 2026", always in Bangladesh time. */
+export function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Dhaka",
+  });
+}

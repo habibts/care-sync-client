@@ -46,7 +46,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full border-b border-transparent bg-background/80 backdrop-blur-md transition-[border-color,box-shadow]",
+        "sticky top-0 z-40 w-full print:hidden border-b border-transparent bg-background/80 backdrop-blur-md transition-[border-color,box-shadow]",
         scrolled && "border-border shadow-sm",
       )}
     >

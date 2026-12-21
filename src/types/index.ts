@@ -116,3 +116,37 @@ export interface AssistantReply {
   department?: Pick<Department, "name" | "slug" | "icon">;
   doctors?: DoctorSummary[];
 }
+
+export type AppointmentStatus =
+  | "pending"
+  | "confirmed"
+  | "in-progress"
+  | "completed"
+  | "cancelled";
+
+export type PaymentStatus = "paid" | "unpaid";
+
+export interface Prescription {
+  medicines: { name: string; dosage: string; duration: string }[];
+  advice: string;
+}
+
+export interface Appointment {
+  _id: string;
+  doctor: DoctorSummary;
+  startsAt: string; // ISO date-time
+  mode: ConsultationMode;
+  status: AppointmentStatus;
+  reason: string;
+  prescription?: Prescription;
+}
+
+export interface Payment {
+  _id: string;
+  appointment: Appointment;
+  amount: number; // in BDT
+  status: PaymentStatus;
+  createdAt: string; // ISO date-time
+  method?: string; // empty until paid
+  transactionId?: string; // empty until paid
+}

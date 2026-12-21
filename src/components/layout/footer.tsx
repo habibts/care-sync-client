@@ -35,7 +35,7 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t bg-muted/40">
+    <footer className="print:hidden mt-24 border-t bg-muted/40">
       <div className="container-page py-14">
         {/* Health disclaimer: required by the assignment */}
         <div className="flex gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 sm:items-center sm:p-5">

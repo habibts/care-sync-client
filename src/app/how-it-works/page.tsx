@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionHeading } from "@/components/shared/section-heading";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { appointmentStatuses, doctorSteps, faqs, patientSteps } from "@/data/how-it-works";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "How It Works",
@@ -78,19 +78,12 @@ export default function HowItWorksPage() {
             description="Every appointment in your dashboard shows one of these, so you always know where it stands."
           />
           <dl className="divide-y rounded-2xl border bg-card px-6 shadow-sm">
-            {appointmentStatuses.map((status) => (
-              <div key={status.label} className="grid gap-2 py-5 sm:grid-cols-[8rem_1fr] sm:gap-4">
+            {appointmentStatuses.map(({ status, meaning }) => (
+              <div key={status} className="grid gap-2 py-5 sm:grid-cols-[8rem_1fr] sm:gap-4">
                 <dt>
-                  <span
-                    className={cn(
-                      "inline-block rounded-full px-2.5 py-0.5 text-sm font-medium",
-                      status.className,
-                    )}
-                  >
-                    {status.label}
-                  </span>
+                  <StatusBadge status={status} />
                 </dt>
-                <dd className="text-sm leading-relaxed text-muted-foreground">{status.meaning}</dd>
+                <dd className="text-sm leading-relaxed text-muted-foreground">{meaning}</dd>
               </div>
             ))}
           </dl>

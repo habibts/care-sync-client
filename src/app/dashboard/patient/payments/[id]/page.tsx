@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
+import { PrintButton } from "@/components/dashboard/print-button";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { getMyPayments, getRegistrationNumber } from "@/data/sample-patient";
+import { sampleProfile } from "@/data/sample-user";
+import { siteConfig } from "@/lib/constants";
+import { formatDate, formatFee, formatSlot } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Payment Receipt" };
+
+export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  // Only this patient's own payments, and only paid ones have a receipt.
+  const payment = getMyPayments().find((p) => p._id === id && p.status === "paid");
+  if (!payment) notFound();
+
+  const { appointment } = payment;
+  const { doctor } = appointment;
+  const facts = [
+    ["Billed to", `${sampleProfile.name}, ${sampleProfile.email}`],
+    ["Paid on", formatDate(payment.createdAt)],
+    ["Transaction ID", payment.transactionId],
+    ["Payment method", payment.method],
+    ["Doctor", `${doctor.name}, ${doctor.qualifications.join(", ")}`],
+    ["Doctor registration no.", getRegistrationNumber(doctor._id)],
+    ["Appointment", `${appointment._id}, ${formatSlot(appointment.startsAt)}`],
+    ["Clinic", `${doctor.clinic.name}, ${doctor.city}`],
+  ];
+
+  return (
+    <>
+      <Link
+        href="/dashboard/patient/payments"
+        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground print:hidden"
+      >
+        <ArrowLeft className="size-4" aria-hidden="true" /> Payment history
+      </Link>
+      <DashboardHeading title={`Receipt ${payment._id}`}>
+        <PrintButton />
+      </DashboardHeading>
+
+      <article className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8 print:border-0 print:p-0 print:shadow-none">
+        <div className="flex items-start justify-between gap-4 border-b pb-5">
+          <div>
+            <p className="font-heading text-xl font-bold">{siteConfig.name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{siteConfig.address}</p>
+            <p className="text-sm text-muted-foreground">{siteConfig.supportEmail}</p>
+          </div>
+          <StatusBadge status={payment.status} />
+        </div>
+
+        <dl className="grid gap-x-8 gap-y-4 py-6 sm:grid-cols-2 print:grid-cols-2">
+          {facts.map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-sm text-muted-foreground">{label}</dt>
+              <dd className="mt-0.5 font-medium wrap-anywhere">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <table className="w-full border-t text-left">
+          <caption className="sr-only">Fee breakdown</caption>
+          <tbody>
+            <tr>
+              <th scope="row" className="py-4 font-normal">
+                {doctor.department.name} consultation (
+                {appointment.mode === "online" ? "online" : "in person"})
+              </th>
+              <td className="py-4 text-right tabular-nums">{formatFee(payment.amount)}</td>
+            </tr>
+            <tr className="border-t text-lg font-bold">
+              <th scope="row" className="pt-4">
+                Total paid
+              </th>
+              <td className="pt-4 text-right tabular-nums">{formatFee(payment.amount)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </>
+  );
+}

@@ -162,6 +162,23 @@
   --sidebar-ring: oklch(0.78 0.12 200);
 }
 
+/* Printed pages and PDFs always use dark text on white, even in dark mode. */
+@media print {
+  .dark {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.2 0.028 262);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.2 0.028 262);
+    --muted: oklch(0.968 0.006 245);
+    --muted-foreground: oklch(0.45 0.025 258);
+    --border: oklch(0.88 0.008 250);
+    --primary: oklch(0.53 0.12 205);
+    --secondary-foreground: oklch(0.4 0.085 208);
+    --highlight: oklch(0.53 0.2 277);
+    --success-foreground: oklch(0.44 0.1 162);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

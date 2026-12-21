@@ -12,6 +12,7 @@ import {
   UserPlus,
   Video,
 } from "lucide-react";
+import type { AppointmentStatus } from "@/types";
 
 export type PatientStep = {
   icon: LucideIcon;
@@ -96,25 +97,21 @@ export const doctorSteps: { icon: LucideIcon; title: string; description: string
 ];
 
 /** Every status a patient can see on an appointment. */
-export const appointmentStatuses = [
+export const appointmentStatuses: { status: AppointmentStatus; meaning: string }[] = [
   {
-    label: "Pending",
-    className: "bg-warning/20 text-warning-foreground",
+    status: "pending",
     meaning: "You chose a slot, but the payment isn't finished. You can still cancel.",
   },
   {
-    label: "Confirmed",
-    className: "bg-secondary text-secondary-foreground",
+    status: "confirmed",
     meaning: "Your payment is verified and the slot is yours.",
   },
   {
-    label: "Completed",
-    className: "bg-success/15 text-success-foreground",
+    status: "completed",
     meaning: "The consultation is over. Your prescription and notes are in your dashboard.",
   },
   {
-    label: "Cancelled",
-    className: "bg-destructive/10 text-destructive",
+    status: "cancelled",
     meaning: "The appointment won't take place, and the slot is open to other patients again.",
   },
 ];
