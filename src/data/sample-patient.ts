@@ -2,16 +2,9 @@
 // Future: GET /api/appointments/me and GET /api/payments/me
 // Dates are counted from today, so "upcoming" appointments always stay in the future.
 
+import { fromToday } from "@/data/from-today";
 import { allDoctors } from "@/data/sample-data";
 import type { Appointment, Payment } from "@/types";
-
-/** An ISO date-time `days` from today at `time`, Bangladesh time. */
-function fromToday(days: number, time: string) {
-  const date = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toLocaleDateString("en-CA", {
-    timeZone: "Asia/Dhaka",
-  });
-  return `${date}T${time}:00+06:00`;
-}
 
 function doctor(id: string) {
   const found = allDoctors.find((d) => d._id === id);

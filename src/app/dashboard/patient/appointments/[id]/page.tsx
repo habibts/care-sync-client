@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
+import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { getMyAppointments } from "@/data/sample-patient";
@@ -63,20 +64,9 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
             <h2 id="prescription-title" className="text-xl font-semibold">
               Prescription
             </h2>
-            <ul className="mt-4 divide-y rounded-xl border">
-              {prescription.medicines.map((medicine) => (
-                <li
-                  key={medicine.name}
-                  className="grid gap-1 px-4 py-3 text-sm sm:grid-cols-[1.2fr_1.5fr_auto] sm:gap-4"
-                >
-                  <span className="font-semibold">{medicine.name}</span>
-                  <span>{medicine.dosage}</span>
-                  <span className="text-muted-foreground">{medicine.duration}</span>
-                </li>
-              ))}
-            </ul>
-            <h3 className="mt-6 font-semibold">Doctor&apos;s notes</h3>
-            <p className="mt-1.5 leading-relaxed text-muted-foreground">{prescription.advice}</p>
+            <div className="mt-4">
+              <PrescriptionView prescription={prescription} />
+            </div>
           </section>
         )}
       </div>

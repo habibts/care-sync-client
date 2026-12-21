@@ -1,7 +1,7 @@
 // Temporary signed-in user for the UI phase. This person is fictional.
 // Future: the Better Auth session plus GET /api/users/me
 
-import type { UserProfile } from "@/types";
+import type { SessionUser, UserProfile } from "@/types";
 
 export const sampleProfile: UserProfile = {
   id: "user-1",
@@ -14,4 +14,13 @@ export const sampleProfile: UserProfile = {
   gender: "female",
   city: "Dhaka",
   bio: "Allergic to penicillin. I prefer evening appointments.",
+};
+
+/** The doctor shown in the doctor dashboard. Same person as doctor "doc-1" in the listings. */
+export const sampleDoctorUser: SessionUser = {
+  id: "user-2",
+  name: "Dr. Farhana Rahman",
+  email: "farhana.rahman@example.com",
+  image: "https://randomuser.me/api/portraits/women/44.jpg",
+  role: "operator",
 };

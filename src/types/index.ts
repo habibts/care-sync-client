@@ -150,3 +150,36 @@ export interface Payment {
   method?: string; // empty until paid
   transactionId?: string; // empty until paid
 }
+
+/** A time a doctor has opened for booking. */
+export interface DoctorSlot {
+  _id: string;
+  startsAt: string; // ISO date-time
+  endsAt: string; // ISO date-time
+  fee: number; // in BDT
+  mode: ConsultationMode;
+  isBooked: boolean;
+}
+
+export type Attendance = "waiting" | "arrived" | "no-show";
+
+/** One appointment as the doctor sees it, with the patient's background. */
+export interface PatientVisit {
+  _id: string; // the appointment ID
+  patient: { name: string; age: number; gender: string; phone: string; healthNotes?: string };
+  startsAt: string; // ISO date-time
+  mode: ConsultationMode;
+  status: AppointmentStatus;
+  attendance: Attendance;
+  reason: string;
+  symptoms: string;
+  history: { date: string; doctorName: string; summary: string }[];
+  prescription?: Prescription;
+  attachment?: { name: string; url: string };
+}
+
+export interface MonthlyStat {
+  month: string; // "Dec"
+  appointments: number;
+  revenue: number; // in BDT
+}

@@ -45,3 +45,19 @@ export function formatDate(iso: string) {
     timeZone: "Asia/Dhaka",
   });
 }
+
+/** ISO date-time -> "4:30 PM", always in Bangladesh time. */
+export function formatTime(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Asia/Dhaka",
+  });
+}
+
+/** ISO date-time -> "Tuesday, 22 December", always in Bangladesh time. */
+export function formatLongDay(iso: string) {
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Date(iso).toLocaleDateString("en-GB", { ...options, timeZone: "Asia/Dhaka" });
+  return `${part({ weekday: "long" })}, ${part({ day: "numeric", month: "long" })}`;
+}
