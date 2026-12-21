@@ -101,7 +101,7 @@ export function getMyPayments(): Payment[] {
   };
 
   return [
-    payment("CS-1051", fromToday(0, "09:15")),
+    payment("CS-1051", fromToday(-1, "21:15")),
     payment("CS-1048", fromToday(-1, "20:40"), "bKash"),
     payment("CS-1047", fromToday(-2, "13:05"), "Visa card"),
     payment("CS-1033", fromToday(-14, "10:22"), "Nagad"),

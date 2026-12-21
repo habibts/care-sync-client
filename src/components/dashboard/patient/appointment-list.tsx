@@ -7,10 +7,10 @@ import { CalendarClock, CalendarSearch, Hospital, Video } from "lucide-react";
 import { toast } from "sonner";
 import { CancelButton } from "@/components/dashboard/patient/cancel-button";
 import { PayButton } from "@/components/dashboard/patient/pay-button";
+import { ViewPills } from "@/components/dashboard/view-pills";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { formatFee, formatSlot } from "@/lib/format";
-import { cn } from "@/lib/utils";
 import type { Appointment, AppointmentStatus } from "@/types";
 
 const views: { value: string; label: string; statuses: AppointmentStatus[]; empty: string }[] = [
@@ -59,28 +59,16 @@ export function AppointmentList({
 
   return (
     <>
-      <nav aria-label="Filter appointments" className="flex flex-wrap gap-2">
-        {views.map((v) => (
-          <Link
-            key={v.value}
-            href={`/dashboard/patient/appointments?view=${v.value}`}
-            replace
-            scroll={false}
-            aria-current={v === active ? "true" : undefined}
-            className={cn(
-              "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
-              v === active
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
-            )}
-          >
-            {v.label}{" "}
-            <span className="tabular-nums">
-              ({appointments.filter((a) => v.statuses.includes(a.status)).length})
-            </span>
-          </Link>
-        ))}
-      </nav>
+      <ViewPills
+        label="Filter appointments"
+        path="/dashboard/patient/appointments"
+        views={views.map((v) => ({
+          value: v.value,
+          label: v.label,
+          count: appointments.filter((a) => v.statuses.includes(a.status)).length,
+        }))}
+        active={active.value}
+      />
 
       {visible.length === 0 ? (
         <div className="mt-6 grid justify-items-center rounded-2xl border border-dashed px-6 py-14 text-center">

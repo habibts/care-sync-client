@@ -24,3 +24,10 @@ export const sampleDoctorUser: SessionUser = {
   image: "https://randomuser.me/api/portraits/women/44.jpg",
   role: "operator",
 };
+
+export const sampleAdminUser: SessionUser = {
+  id: "user-3",
+  name: "Nasrin Chowdhury",
+  email: "nasrin.chowdhury@example.com",
+  role: "admin",
+};

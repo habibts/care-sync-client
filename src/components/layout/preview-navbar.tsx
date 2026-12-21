@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { sampleDoctorUser, sampleProfile } from "@/data/sample-user";
+import { sampleAdminUser, sampleDoctorUser, sampleProfile } from "@/data/sample-user";
 import { Navbar } from "./navbar";
 
 /**
@@ -13,6 +13,7 @@ export function PreviewNavbar() {
   const pathname = usePathname();
   let user = null;
   if (pathname.startsWith("/dashboard/operator")) user = sampleDoctorUser;
+  else if (pathname.startsWith("/dashboard/admin")) user = sampleAdminUser;
   else if (pathname.startsWith("/dashboard/patient") || pathname === "/profile") user = sampleProfile;
   return <Navbar user={user} />;
 }

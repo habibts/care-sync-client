@@ -183,3 +183,57 @@ export interface MonthlyStat {
   appointments: number;
   revenue: number; // in BDT
 }
+
+/** A doctor who has signed up and is waiting for an admin to check their license. */
+export interface DoctorApplication {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  specialization: string;
+  department: string;
+  qualifications: string[];
+  experienceYears: number;
+  clinicName: string;
+  city: string;
+  licenseNumber: string;
+  licenseUrl: string;
+  submittedAt: string; // ISO date-time
+}
+
+/** A listed doctor, as the admin sees them. */
+export interface ManagedDoctor {
+  _id: string;
+  name: string;
+  image?: string;
+  specialization: string;
+  clinicName: string;
+  city: string;
+  isVerifiedBadge: boolean;
+  status: "active" | "suspended";
+}
+
+export interface ManagedUser extends SessionUser {
+  joinedAt: string; // ISO date-time
+}
+
+export interface AdminAppointment {
+  _id: string;
+  patientName: string;
+  doctorName: string;
+  startsAt: string; // ISO date-time
+  mode: ConsultationMode;
+  status: AppointmentStatus;
+}
+
+export interface AdminPayment {
+  _id: string;
+  appointmentId: string;
+  patientName: string;
+  doctorName: string;
+  amount: number; // in BDT
+  status: PaymentStatus;
+  createdAt: string; // ISO date-time
+  method?: string; // empty until paid
+  transactionId?: string; // empty until paid
+}

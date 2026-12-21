@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { CalendarDays, CreditCard, LayoutDashboard, Stethoscope, UsersRound } from "lucide-react";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+
+// Private pages: keep them out of search results.
+export const metadata: Metadata = { robots: { index: false } };
+
+// Always build these pages fresh for the person who is asking.
+export const dynamic = "force-dynamic";
+
+const base = "/dashboard/admin";
+const links = [
+  { label: "Overview", href: base, icon: <LayoutDashboard aria-hidden="true" /> },
+  { label: "Doctors", href: `${base}/doctors`, icon: <Stethoscope aria-hidden="true" /> },
+  { label: "Users", href: `${base}/users`, icon: <UsersRound aria-hidden="true" /> },
+  { label: "Appointments", href: `${base}/appointments`, icon: <CalendarDays aria-hidden="true" /> },
+  { label: "Payments", href: `${base}/payments`, icon: <CreditCard aria-hidden="true" /> },
+];
+
+// TODO (auth step): only let admins in. The server must check the role on every request too.
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <DashboardShell title="Admin dashboard" links={links}>
+      {children}
+    </DashboardShell>
+  );
+}
