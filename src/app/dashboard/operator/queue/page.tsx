@@ -3,10 +3,12 @@ import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { QueueBoard } from "@/components/dashboard/operator/queue-board";
 import { fromToday } from "@/data/from-today";
 import { getMyVisits } from "@/data/sample-doctor-dashboard";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Patient Queue" };
 
-export default function QueuePage() {
+export default async function QueuePage() {
+  await requireUser("operator");
   return (
     <>
       <DashboardHeading

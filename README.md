@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CareSync Client
 
-## Getting Started
+Website for CareSync, a telehealth and specialist booking platform. Patients find doctors and book visits, doctors manage their schedule, and admins run the platform.
 
-First, run the development server:
+Built with Next.js 15, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Motion and Better Auth with MongoDB. The API is in a separate repository, `care-sync-server`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it on your computer
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+You need Node.js 22.18 or newer and a free MongoDB Atlas database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install the packages: `npm install`
+2. Copy `.env.example` to `.env.local` and fill in your values
+3. Start the website: `npm run dev`
+4. Open http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Settings
 
-## Learn More
+| Name | Required | What it is |
+|---|---|---|
+| `MONGODB_URI` | Yes | MongoDB Atlas connection string, where accounts and sessions are saved |
+| `BETTER_AUTH_URL` | Yes | Address of this website |
+| `BETTER_AUTH_SECRET` | Yes | Long random text that protects login sessions |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No | Turn on "Continue with Google" |
 
-To learn more about Next.js, take a look at the following resources:
+## Accounts and roles
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Role | How to get it | Dashboard |
+|---|---|---|
+| Patient | Register form or Google | `/dashboard/patient` |
+| Doctor (`operator`) | Register form | `/dashboard/operator` |
+| Admin | Given by another admin, never by the register form | `/dashboard/admin` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Private pages check the session and the role on the server. The login code is in `src/lib/auth.ts`, `src/lib/session.ts` and `src/middleware.ts`.
 
-## Deploy on Vercel
+## Commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the website for development |
+| `npm run build` | Makes the production version |
+| `npm start` | Runs the production version |
+| `npm run lint` | Checks the code style |

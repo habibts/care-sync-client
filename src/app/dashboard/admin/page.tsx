@@ -14,12 +14,14 @@ import {
   topSpecialties,
 } from "@/data/sample-admin";
 import { formatFee } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Admin Dashboard" };
 
 const base = "/dashboard/admin";
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  await requireUser("admin");
   const waiting = getApplications().length;
 
   const numbers = [

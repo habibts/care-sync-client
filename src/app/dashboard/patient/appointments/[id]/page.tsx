@@ -7,12 +7,13 @@ import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { getMyAppointments } from "@/data/sample-patient";
-import { sampleProfile } from "@/data/sample-user";
 import { formatFee, formatSlot } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Appointment Details" };
 
 export default async function AppointmentPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser("patient");
   const { id } = await params;
   // Only looks through this patient's own appointments. The server must do the same.
   const appointment = getMyAppointments().find((a) => a._id === id);
@@ -20,7 +21,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
 
   const { doctor, prescription, mode, status } = appointment;
   const facts = [
-    ["Patient", sampleProfile.name],
+    ["Patient", user.name],
     ["Doctor", `${doctor.name}, ${doctor.specialization}`],
     ["Date and time", formatSlot(appointment.startsAt)],
     ["Type", mode === "online" ? "Online video call" : `In person at ${doctor.clinic.name}, ${doctor.city}`],

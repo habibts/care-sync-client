@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Circle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PhotoField } from "@/components/auth/photo-field";
@@ -11,11 +12,12 @@ import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormFields } from "@/hooks/use-form-fields";
+import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { isEmail, isHttpsUrl, isStrongPassword, passwordRules } from "@/lib/validation";
 import type { Role } from "@/types";
 
-// Admin accounts can't be created here; the server must refuse that role too.
+// Admin accounts can't be created here, and lib/auth.ts refuses that role too.
 type SignUpRole = Exclude<Role, "admin">;
 
 const roles = [
@@ -23,7 +25,16 @@ const roles = [
   { value: "operator", label: "I'm a doctor" },
 ] as const;
 
-export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
+/** `redirect` is the page to open once the account is made. */
+export function RegisterForm({
+  defaultRole,
+  redirect,
+}: {
+  defaultRole: SignUpRole;
+  redirect: string;
+}) {
+  const router = useRouter();
+  const [isPending, setIsPending] = useState(false);
   const [role, setRole] = useState<SignUpRole>(defaultRole);
   const [photo, setPhoto] = useState<File>();
   const [license, setLicense] = useState<File>();
@@ -34,7 +45,7 @@ export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
     image: "",
   });
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const isValid = showErrors({
       ...(fields.name.trim().length < 2 && { name: "Enter your full name." }),
@@ -47,12 +58,35 @@ export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
     });
     if (!isValid) return;
 
-    // TODO (auth step): authClient.signUp.email() with the role, then go to the `redirect`
-    // page from the URL or to the person's dashboard. Send the photo and license files to our
-    // server, which stores them and saves only their links with the account.
-    toast.info("Your details look good, but accounts can't be created yet.", {
-      description: "Sign-up will work once CareSync's login system is set up.",
+    setIsPending(true);
+    const { error } = await authClient.signUp.email({
+      name: fields.name.trim(),
+      email: fields.email.trim(),
+      password: fields.password,
+      role,
+      image: fields.image.trim() || undefined,
     });
+    if (error) {
+      setIsPending(false);
+      if (error.code?.startsWith("USER_ALREADY_EXISTS")) {
+        showErrors({ email: "This email already has an account. Log in instead." });
+      } else {
+        toast.error(authErrorMessage(error));
+      }
+      return;
+    }
+
+    // TODO (upload step): send the photo and license files to our server, which stores them
+    // and saves only their links with the account.
+    const files = [photo && "photo", role === "operator" && license && "license"].filter(Boolean);
+    toast.success("Your account is ready", {
+      description:
+        files.length > 0
+          ? `Your ${files.join(" and ")} couldn't be saved yet, because file uploads aren't connected.`
+          : undefined,
+    });
+    router.replace(redirect);
+    router.refresh();
   }
 
   return (
@@ -119,8 +153,12 @@ export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
         onLinkClear={() => setField("image", "")}
       />
 
-      <Button type="submit" className="mt-1 h-12 w-full text-base">
-        {role === "operator" ? "Create doctor account" : "Create account"}
+      <Button type="submit" disabled={isPending} className="mt-1 h-12 w-full text-base">
+        {isPending
+          ? "Creating your account…"
+          : role === "operator"
+            ? "Create doctor account"
+            : "Create account"}
       </Button>
     </form>
   );

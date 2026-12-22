@@ -15,9 +15,10 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { authClient } from "@/lib/auth-client";
 import { mainNav } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { SessionUser } from "@/types";
+import type { Role } from "@/types";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { UserMenu } from "./user-menu";
@@ -32,10 +33,13 @@ const onBoard =
 
 /**
  * Site-wide navigation bar. Dark teal, so on the home page it runs into the hero.
- * `user` is null for visitors (shows Login / Register) and a session user once
- * Better Auth is connected (shows avatar, name, role badge and the dropdown).
+ * Visitors see Login and Register; logged-in people see their avatar, name, role and a menu.
+ * The session is read in the browser, so public pages stay fast and still work
+ * when the database can't be reached.
  */
-export function Navbar({ user }: { user: SessionUser | null }) {
+export function Navbar() {
+  const { data: session, isPending } = authClient.useSession();
+  const user = session && { ...session.user, role: session.user.role as Role };
   const pathname = usePathname();
   const [pointedAt, setPointedAt] = useState<string | null>(null);
 
@@ -94,7 +98,10 @@ export function Navbar({ user }: { user: SessionUser | null }) {
         <div className="flex items-center gap-1.5 justify-self-end">
           <ThemeToggle className={onBoard} />
 
-          {user ? (
+          {isPending ? (
+            // Holds the space, so nothing jumps or shows the wrong buttons for a moment
+            <div className="h-9 w-11 sm:w-40" aria-hidden="true" />
+          ) : user ? (
             <UserMenu user={user} />
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
@@ -154,7 +161,7 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                   );
                 })}
               </ul>
-              {!user && (
+              {!isPending && !user && (
                 <div className="mt-auto grid gap-2 p-4">
                   <SheetClose asChild>
                     <Button variant="outline" size="lg" asChild>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CalendarCog, ChartNoAxesColumn, LayoutDashboard, UsersRound } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { requireUser } from "@/lib/session";
 
 // Private pages: keep them out of search results.
 export const metadata: Metadata = { robots: { index: false } };
@@ -16,8 +17,10 @@ const links = [
   { label: "Earnings", href: `${base}/earnings`, icon: <ChartNoAxesColumn aria-hidden="true" /> },
 ];
 
-// TODO (auth step): only let signed-in, approved doctors in.
-export default function OperatorLayout({ children }: { children: React.ReactNode }) {
+// Only for doctors.
+// TODO (admin step): show a "waiting for approval" page until an admin approves the doctor.
+export default async function OperatorLayout({ children }: { children: React.ReactNode }) {
+  await requireUser("operator");
   return (
     <DashboardShell title="Doctor dashboard" links={links}>
       {children}

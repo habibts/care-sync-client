@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ProfileForm } from "@/components/profile/profile-form";
-import { sampleProfile } from "@/data/sample-user";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "My Profile",
@@ -8,16 +8,18 @@ export const metadata: Metadata = {
   robots: { index: false }, // private page, keep it out of search results
 };
 
-// TODO (auth step): send logged-out visitors to /login?redirect=/profile
-// and load the signed-in person instead of the sample.
-export default function ProfilePage() {
+export default async function ProfilePage() {
+  const user = await requireUser();
+  // TODO (profile step): load these from GET /api/users/me
+  const details = { phone: "", dateOfBirth: "", gender: "", city: "", bio: "" };
+
   return (
     <div className="container-page pt-8 sm:pt-12">
       <h1 className="text-3xl sm:text-4xl">My profile</h1>
       <p className="mt-2 mb-10 text-muted-foreground">
         Keep your details up to date so clinics can reach you.
       </p>
-      <ProfileForm profile={sampleProfile} />
+      <ProfileForm profile={{ ...user, ...details }} />
     </div>
   );
 }

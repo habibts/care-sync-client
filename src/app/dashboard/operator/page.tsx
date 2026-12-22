@@ -8,18 +8,19 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { fromToday } from "@/data/from-today";
 import {
-  currentDoctor,
   getMonthlyStats,
   getMySlots,
   getMyVisits,
 } from "@/data/sample-doctor-dashboard";
 import { formatFee, formatLongDay, formatTime } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Doctor Dashboard" };
 
 const base = "/dashboard/operator";
 
-export default function OperatorDashboardPage() {
+export default async function OperatorDashboardPage() {
+  const user = await requireUser("operator");
   const today = fromToday(0, "12:00");
   const visits = getMyVisits().filter((v) => v.startsAt.slice(0, 10) === today.slice(0, 10));
   const waiting = visits.filter((v) => v.status === "confirmed");
@@ -46,7 +47,7 @@ export default function OperatorDashboardPage() {
 
   return (
     <>
-      <DashboardHeading title={`Hello, ${currentDoctor.name}`} description={formatLongDay(today)}>
+      <DashboardHeading title={`Hello, ${user.name}`} description={formatLongDay(today)}>
         <Button variant="outline" size="lg" asChild>
           <Link href={`${base}/schedule`}>Manage slots</Link>
         </Button>

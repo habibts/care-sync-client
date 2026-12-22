@@ -4,6 +4,7 @@ import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { AppointmentList } from "@/components/dashboard/patient/appointment-list";
 import { Button } from "@/components/ui/button";
 import { getMyAppointments } from "@/data/sample-patient";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "My Appointments" };
 
@@ -12,6 +13,7 @@ export default async function MyAppointmentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireUser("patient");
   const { view } = await searchParams;
 
   return (

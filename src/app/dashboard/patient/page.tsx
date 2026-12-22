@@ -8,14 +8,15 @@ import { StatCards } from "@/components/dashboard/stat-cards";
 import { AiHelpBanner } from "@/components/shared/ai-help-banner";
 import { Button } from "@/components/ui/button";
 import { getMyAppointments, getMyPayments } from "@/data/sample-patient";
-import { sampleProfile } from "@/data/sample-user";
 import { formatDate, formatFee, formatSlot } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Patient Dashboard" };
 
 const base = "/dashboard/patient";
 
-export default function PatientDashboardPage() {
+export default async function PatientDashboardPage() {
+  const user = await requireUser("patient");
   const appointments = getMyAppointments();
   const next = appointments.find((a) => a.status === "confirmed" || a.status === "in-progress");
   const unpaid = appointments.filter((a) => a.status === "pending");
@@ -40,7 +41,7 @@ export default function PatientDashboardPage() {
   return (
     <>
       <DashboardHeading
-        title={`Hello, ${sampleProfile.name.split(" ")[0]}`}
+        title={`Hello, ${user.name.split(" ")[0]}`}
         description="Here's what's coming up."
       >
         <Button size="lg" asChild>

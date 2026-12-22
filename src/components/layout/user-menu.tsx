@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CalendarDays, LayoutDashboard, LogOut, UserRoundCog } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -14,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { authClient } from "@/lib/auth-client";
 import { dashboardRoutes, roleLabels } from "@/lib/constants";
 import { getInitials } from "@/lib/format";
 import type { SessionUser } from "@/types";
@@ -27,11 +29,18 @@ const appointmentsLink = {
 
 /** Avatar + name + role badge that opens the account dropdown (logged-in users only) */
 export function UserMenu({ user }: { user: SessionUser }) {
+  const router = useRouter();
   const appointments = appointmentsLink[user.role];
 
-  function handleLogout() {
-    // TODO (auth step): call Better Auth signOut() before showing the toast
+  async function handleLogout() {
+    const { error } = await authClient.signOut();
+    if (error) {
+      toast.error("We couldn't log you out. Please try again.");
+      return;
+    }
     toast.success("You have been logged out safely.");
+    router.push("/");
+    router.refresh();
   }
 
   return (

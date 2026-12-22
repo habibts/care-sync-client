@@ -1,22 +1,36 @@
 "use client";
 
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { authClient, authErrorMessage } from "@/lib/auth-client";
 
 /** "Continue with Google" and the "or" line below it. */
-export function GoogleButton() {
+export function GoogleButton({ redirect }: { redirect: string }) {
+  const [isPending, setIsPending] = useState(false);
+
+  async function handleClick() {
+    setIsPending(true);
+    // On success the browser leaves for Google, so there's nothing more to do here
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: redirect,
+      errorCallbackURL: "/login",
+    });
+    if (error) {
+      setIsPending(false);
+      toast.error(authErrorMessage(error));
+    }
+  }
+
   return (
     <>
       <Button
         type="button"
         variant="outline"
         className="h-12 w-full text-base"
-        // TODO (auth step): authClient.signIn.social({ provider: "google" })
-        onClick={() =>
-          toast.info("Google login isn't connected yet.", {
-            description: "It will work once CareSync's login system is set up.",
-          })
-        }
+        disabled={isPending}
+        onClick={handleClick}
       >
         <svg viewBox="0 0 24 24" className="size-4.5" aria-hidden="true">
           <path

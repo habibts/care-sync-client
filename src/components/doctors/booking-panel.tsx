@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 import { formatFee } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ConsultationMode, SlotDay } from "@/types";
@@ -19,8 +20,7 @@ const focusRing =
 /**
  * Pick a consultation type, a day and an open time, then book.
  * Booked times are shown but can't be chosen, so a slot is never offered twice.
- * Real booking needs a logged-in patient and the server (later steps); for now
- * the button asks the person to log in.
+ * Visitors are asked to log in first. Real booking comes with the server's booking step.
  */
 export function BookingPanel({
   doctorId,
@@ -36,6 +36,7 @@ export function BookingPanel({
   days: SlotDay[];
 }) {
   const router = useRouter();
+  const { data: session } = authClient.useSession();
   const [mode, setMode] = useState<ConsultationMode>(modes[0]);
   const [dayIndex, setDayIndex] = useState(() =>
     Math.max(0, days.findIndex((day) => day.slots.some((slot) => !slot.isBooked))),
@@ -56,10 +57,16 @@ export function BookingPanel({
 
   const book = () => {
     if (!selectedSlot) return;
-    // TODO (auth + booking steps): if logged in, POST /api/appointments to lock this slot,
-    // then continue to SSLCommerz payment.
+    const choice = `${day.weekday}, ${day.day} ${day.month} at ${selectedSlot.label} with ${doctorName}.`;
+
+    if (session) {
+      // TODO (booking step): POST /api/appointments to lock this slot, then continue to
+      // SSLCommerz payment. Only patients can book.
+      toast.info("This time is free, but booking isn't connected yet", { description: choice });
+      return;
+    }
     toast.info("Please log in to confirm your booking", {
-      description: `${day.weekday}, ${day.day} ${day.month} at ${selectedSlot.label} with ${doctorName}.`,
+      description: choice,
       action: {
         label: "Log in",
         onClick: () => router.push(`/login?redirect=${encodeURIComponent(`/doctors/${doctorId}`)}`),

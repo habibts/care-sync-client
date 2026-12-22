@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { getAllPayments } from "@/data/sample-admin";
 import { formatDate, formatFee, formatTime } from "@/lib/format";
 import { matchesQuery, readTableQuery } from "@/lib/table-query";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "All Payments" };
 
@@ -21,6 +22,7 @@ export default async function AdminPaymentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireUser("admin");
   const { view, query } = readTableQuery(await searchParams, views);
   const payments = getAllPayments().filter(
     (p) =>

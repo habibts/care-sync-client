@@ -1,20 +1,26 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/auth/password-input";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormFields } from "@/hooks/use-form-fields";
+import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { isEmail } from "@/lib/validation";
 
-export function LoginForm() {
+/** `redirect` is the page to open after login. */
+export function LoginForm({ redirect }: { redirect: string }) {
+  const router = useRouter();
+  const [isPending, setIsPending] = useState(false);
   const { fields, showErrors, bind, fieldProps } = useFormFields("login", {
     email: "",
     password: "",
   });
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     const isValid = showErrors({
       ...(!isEmail(fields.email) && { email: "Enter the email you signed up with." }),
@@ -22,11 +28,19 @@ export function LoginForm() {
     });
     if (!isValid) return;
 
-    // TODO (auth step): authClient.signIn.email(), then go to the `redirect` page
-    // from the URL or to the person's dashboard.
-    toast.info("Login isn't connected yet.", {
-      description: "It will work once CareSync's login system is set up.",
+    setIsPending(true);
+    const { data, error } = await authClient.signIn.email({
+      email: fields.email.trim(),
+      password: fields.password,
     });
+    if (error) {
+      setIsPending(false);
+      toast.error(authErrorMessage(error));
+      return;
+    }
+    toast.success(`Welcome back, ${data.user.name}`);
+    router.replace(redirect);
+    router.refresh();
   }
 
   return (
@@ -38,8 +52,8 @@ export function LoginForm() {
       <FormField {...fieldProps("password")} label="Password">
         <PasswordInput {...bind("password")} autoComplete="current-password" />
       </FormField>
-      <Button type="submit" className="mt-1 h-12 w-full text-base">
-        Log in
+      <Button type="submit" disabled={isPending} className="mt-1 h-12 w-full text-base">
+        {isPending ? "Logging in…" : "Log in"}
       </Button>
     </form>
   );

@@ -8,6 +8,7 @@ import { getAllAppointments } from "@/data/sample-admin";
 import { formatSlot } from "@/lib/format";
 import { matchesQuery, readTableQuery } from "@/lib/table-query";
 import type { AppointmentStatus } from "@/types";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "All Appointments" };
 
@@ -23,6 +24,7 @@ export default async function AdminAppointmentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireUser("admin");
   const { view, query } = readTableQuery(await searchParams, views);
   const statuses = views.find((v) => v.value === view)?.statuses;
   const appointments = getAllAppointments().filter(

@@ -6,10 +6,12 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { getMyPayments } from "@/data/sample-patient";
 import { formatDate, formatFee } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Payment History" };
 
-export default function PaymentsPage() {
+export default async function PaymentsPage() {
+  await requireUser("patient");
   const payments = getMyPayments();
   const totalPaid = payments
     .filter((payment) => payment.status === "paid")

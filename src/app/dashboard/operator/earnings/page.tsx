@@ -8,10 +8,12 @@ import { Stars } from "@/components/shared/rating";
 import { currentDoctor, getMonthlyStats, ratingCounts } from "@/data/sample-doctor-dashboard";
 import { getDoctorReviews } from "@/data/sample-doctor-profile";
 import { formatDate, formatFee } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Earnings" };
 
-export default function EarningsPage() {
+export default async function EarningsPage() {
+  await requireUser("operator");
   const months = getMonthlyStats();
   const totalRevenue = months.reduce((sum, m) => sum + m.revenue, 0);
   const totalAppointments = months.reduce((sum, m) => sum + m.appointments, 0);

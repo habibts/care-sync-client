@@ -6,13 +6,14 @@ import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { getMyPayments, getRegistrationNumber } from "@/data/sample-patient";
-import { sampleProfile } from "@/data/sample-user";
 import { siteConfig } from "@/lib/constants";
 import { formatDate, formatFee, formatSlot } from "@/lib/format";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Payment Receipt" };
 
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser("patient");
   const { id } = await params;
   // Only this patient's own payments, and only paid ones have a receipt.
   const payment = getMyPayments().find((p) => p._id === id && p.status === "paid");
@@ -21,7 +22,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
   const { appointment } = payment;
   const { doctor } = appointment;
   const facts = [
-    ["Billed to", `${sampleProfile.name}, ${sampleProfile.email}`],
+    ["Billed to", `${user.name}, ${user.email}`],
     ["Paid on", formatDate(payment.createdAt)],
     ["Transaction ID", payment.transactionId],
     ["Payment method", payment.method],

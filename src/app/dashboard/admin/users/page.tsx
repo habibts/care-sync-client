@@ -5,6 +5,7 @@ import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { getUsers } from "@/data/sample-admin";
 import { sampleAdminUser } from "@/data/sample-user";
 import { readTableQuery } from "@/lib/table-query";
+import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Manage Users" };
 
@@ -20,6 +21,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await requireUser("admin");
   const { view, query } = readTableQuery(await searchParams, views);
 
   return (

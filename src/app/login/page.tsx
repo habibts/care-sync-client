@@ -15,7 +15,9 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const redirect = safeRedirect((await searchParams).redirect);
+  const params = await searchParams;
+  const redirect = safeRedirect(params.redirect);
+  const destination = redirect ?? "/dashboard";
   // Someone who came from a doctor's page was in the middle of booking.
   const isBooking = redirect?.startsWith("/doctors/");
 
@@ -26,8 +28,16 @@ export default async function LoginPage({
         isBooking ? "Log in to finish booking your appointment." : "Log in to your CareSync account."
       }
     >
-      <GoogleButton />
-      <LoginForm />
+      {/* Google sends people back here with ?error=... when its login doesn't finish */}
+      {params.error && (
+        <p role="alert" className="mb-5 rounded-lg bg-destructive/10 px-4 py-3 text-destructive">
+          {params.error === "account_not_linked"
+            ? "This email already has a CareSync account. Log in with your password."
+            : "Google login didn't finish. Please try again, or use your email."}
+        </p>
+      )}
+      <GoogleButton redirect={destination} />
+      <LoginForm redirect={destination} />
       <p className="mt-7 text-muted-foreground">
         New to CareSync?{" "}
         <Link
