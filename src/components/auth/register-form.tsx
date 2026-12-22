@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Circle, Stethoscope, UserRound } from "lucide-react";
+import { Check, Circle } from "lucide-react";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PhotoField } from "@/components/auth/photo-field";
@@ -19,8 +19,8 @@ import type { Role } from "@/types";
 type SignUpRole = Exclude<Role, "admin">;
 
 const roles = [
-  { value: "patient", label: "I'm a patient", icon: UserRound },
-  { value: "operator", label: "I'm a doctor", icon: Stethoscope },
+  { value: "patient", label: "I'm a patient" },
+  { value: "operator", label: "I'm a doctor" },
 ] as const;
 
 export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
@@ -119,7 +119,7 @@ export function RegisterForm({ defaultRole }: { defaultRole: SignUpRole }) {
         onLinkClear={() => setField("image", "")}
       />
 
-      <Button type="submit" className="h-11 w-full">
+      <Button type="submit" className="mt-1 h-12 w-full text-base">
         {role === "operator" ? "Create doctor account" : "Create account"}
       </Button>
     </form>

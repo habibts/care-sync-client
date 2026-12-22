@@ -37,7 +37,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="flex items-center gap-2 rounded-full p-0.5 outline-none ring-ring/50 transition hover:bg-muted focus-visible:ring-3 lg:pr-3"
+        className="flex items-center gap-2.5 rounded-md p-1 text-left transition-colors outline-none hover:bg-white/14 focus-visible:ring-2 focus-visible:ring-board-foreground aria-expanded:bg-white/14 lg:pr-2.5"
         aria-label="Open account menu"
       >
         <Avatar className="size-9">
@@ -46,9 +46,9 @@ export function UserMenu({ user }: { user: SessionUser }) {
             {getInitials(user.name)}
           </AvatarFallback>
         </Avatar>
-        <span className="hidden flex-col items-start leading-tight lg:flex">
-          <span className="text-sm font-medium">{user.name}</span>
-          <span className="text-xs text-muted-foreground">{roleLabels[user.role]}</span>
+        <span className="hidden flex-col items-start lg:flex">
+          <span className="text-sm leading-tight font-semibold">{user.name}</span>
+          <span className="text-xs leading-tight text-board-muted">{roleLabels[user.role]}</span>
         </span>
       </DropdownMenuTrigger>
 

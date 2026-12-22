@@ -11,7 +11,7 @@ import {
 type FilterKey = "search" | "department" | "city" | "mode" | "fee" | "rating";
 
 /**
- * Removable chips for every filter in use, plus "Clear all".
+ * Removable tags for every filter in use, plus "Clear all".
  * They are plain links, so they work even before JavaScript loads.
  */
 export function ActiveFilters({
@@ -46,7 +46,7 @@ export function ActiveFilters({
           href={`/doctors${toQueryString({ ...query, [chip.key]: "", page: 1 })}`}
           scroll={false}
           replace
-          className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-secondary px-3 py-1 text-sm text-secondary-foreground transition-colors hover:border-primary/60"
+          className="inline-flex items-center gap-1.5 rounded-sm bg-secondary py-1 pr-2 pl-2.5 text-sm font-medium text-secondary-foreground transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Remove filter: ${chip.label}`}
         >
           {chip.label}
@@ -57,7 +57,7 @@ export function ActiveFilters({
         href={`/doctors${toQueryString({ sort: query.sort })}`}
         scroll={false}
         replace
-        className="px-2 text-sm font-medium text-primary hover:underline"
+        className="text-link ml-1.5 text-sm"
       >
         Clear all
       </Link>

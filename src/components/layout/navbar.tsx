@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
+import { MotionConfig, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -26,66 +27,84 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+const onBoard =
+  "text-board-foreground hover:bg-white/14 hover:text-board-foreground focus-visible:ring-board-foreground aria-expanded:bg-white/14 aria-expanded:text-board-foreground dark:hover:bg-white/14";
+
 /**
- * Site-wide navigation bar.
+ * Site-wide navigation bar. Dark teal, so on the home page it runs into the hero.
  * `user` is null for visitors (shows Login / Register) and a session user once
  * Better Auth is connected (shows avatar, name, role badge and the dropdown).
  */
 export function Navbar({ user }: { user: SessionUser | null }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
+  const [pointedAt, setPointedAt] = useState<string | null>(null);
 
-  // Show a border and shadow once the page scrolls, so the bar separates from content
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  // The highlight follows the pointer, then goes back to the current page
+  const current = mainNav.find((link) => isActive(pathname, link.href))?.href;
+  const highlighted = pointedAt ?? current;
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full print:hidden border-b border-transparent bg-background/80 backdrop-blur-md transition-[border-color,box-shadow]",
-        scrolled && "border-border shadow-sm",
-      )}
-    >
-      <nav className="container-page flex h-16 items-center justify-between gap-4" aria-label="Main">
-        <Logo />
+    <header className="sticky top-0 z-40 w-full bg-board text-board-foreground print:hidden">
+      <nav
+        className="container-page flex h-18 items-center justify-between gap-4 xl:grid xl:grid-cols-[1fr_auto_1fr]"
+        aria-label="Main"
+      >
+        <Logo className="justify-self-start focus-visible:ring-board-foreground [&_svg]:text-board-foreground" />
 
         {/* Desktop links (lg and up; short labels between 1024 and 1279px so they fit) */}
-        <ul className="hidden items-center gap-0.5 lg:flex xl:gap-1">
-          {mainNav.map((link) => {
-            const active = isActive(pathname, link.href);
-            return (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "whitespace-nowrap rounded-lg px-2.5 py-2 text-sm xl:px-3 font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
-                    active && "bg-secondary text-secondary-foreground hover:bg-secondary",
-                  )}
-                >
-                  <span className="xl:hidden">{link.shortLabel}</span>
-                  <span className="hidden xl:inline">{link.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <MotionConfig reducedMotion="user">
+          {/* layoutRoot: the bar is sticky, so the highlight must ignore page scrolling */}
+          <motion.ul
+            layoutRoot
+            className="hidden gap-1 lg:flex"
+            onPointerLeave={() => setPointedAt(null)}
+          >
+            {mainNav.map((link) => {
+              const active = link.href === current;
+              return (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    aria-current={active ? "page" : undefined}
+                    onPointerEnter={(event) => {
+                      // Taps have no "leave", so on touch screens the highlight stays put
+                      if (event.pointerType === "mouse") setPointedAt(link.href);
+                    }}
+                    className={cn(
+                      "relative flex h-10 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-board-muted transition-colors outline-none hover:text-board-foreground focus-visible:text-board-foreground focus-visible:ring-2 focus-visible:ring-board-foreground xl:px-3.5",
+                      active && "font-semibold text-board-foreground",
+                    )}
+                  >
+                    {link.href === highlighted && (
+                      <motion.span
+                        layoutId="nav-highlight"
+                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                        className="absolute inset-0 rounded-md bg-white/14"
+                      />
+                    )}
+                    <span className="relative xl:hidden">{link.shortLabel}</span>
+                    <span className="relative hidden xl:inline">{link.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </motion.ul>
+        </MotionConfig>
 
-        <div className="flex items-center gap-1.5">
-          <ThemeToggle />
+        <div className="flex items-center gap-1.5 justify-self-end">
+          <ThemeToggle className={onBoard} />
 
           {user ? (
             <UserMenu user={user} />
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
-              <Button variant="ghost" size="lg" className="px-3" asChild>
+              <Button variant="ghost" className={onBoard} asChild>
                 <Link href="/login">Login</Link>
               </Button>
-              <Button size="lg" className="px-4" asChild>
+              <Button
+                className="bg-board-foreground text-board hover:bg-white focus-visible:ring-board-foreground dark:text-background"
+                asChild
+              >
                 <Link href="/register">Register</Link>
               </Button>
             </div>
@@ -94,7 +113,12 @@ export function Navbar({ user }: { user: SessionUser | null }) {
           {/* Slide-out menu (below the lg breakpoint) */}
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon-lg" className="lg:hidden" aria-label="Open menu">
+              <Button
+                variant="ghost"
+                size="icon-lg"
+                className={cn(onBoard, "lg:hidden")}
+                aria-label="Open menu"
+              >
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
@@ -104,18 +128,23 @@ export function Navbar({ user }: { user: SessionUser | null }) {
                 <SheetDescription className="sr-only">Site navigation links</SheetDescription>
                 <Logo />
               </SheetHeader>
-              <ul className="flex flex-col gap-1 px-4">
-                {mainNav.map((link) => {
-                  const active = isActive(pathname, link.href);
+              <ul className="mx-4 grid gap-1">
+                {mainNav.map((link, index) => {
+                  const active = link.href === current;
                   return (
-                    <li key={link.href}>
+                    <li
+                      key={link.href}
+                      className="animate-enter"
+                      style={{ animationDelay: `${80 + index * 50}ms` }}
+                    >
                       <SheetClose asChild>
                         <Link
                           href={link.href}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "block rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-                            active && "bg-secondary text-secondary-foreground",
+                            "block rounded-lg px-4 py-3 font-medium transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
+                            active &&
+                              "bg-secondary font-semibold text-secondary-foreground hover:bg-secondary",
                           )}
                         >
                           {link.label}

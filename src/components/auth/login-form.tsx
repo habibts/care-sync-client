@@ -38,7 +38,7 @@ export function LoginForm() {
       <FormField {...fieldProps("password")} label="Password">
         <PasswordInput {...bind("password")} autoComplete="current-password" />
       </FormField>
-      <Button type="submit" className="h-11 w-full">
+      <Button type="submit" className="mt-1 h-12 w-full text-base">
         Log in
       </Button>
     </form>

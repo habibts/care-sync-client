@@ -15,14 +15,11 @@ export function MonthlyChart({
   const last = months.length - 1;
 
   return (
-    <section
-      className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6"
-      aria-labelledby="monthly-chart"
-    >
-      <h2 id="monthly-chart" className="text-lg font-semibold">
+    <section aria-labelledby="monthly-chart" className="surface p-5 sm:p-6">
+      <h2 id="monthly-chart" className="text-xl">
         {title}
       </h2>
-      <p className="mt-1 mb-8 text-sm text-muted-foreground">
+      <p className="mt-0.5 mb-9 text-sm text-muted-foreground">
         In taka. {months[last].month} isn&apos;t finished yet.
       </p>
       <BarChart
@@ -35,8 +32,8 @@ export function MonthlyChart({
         }))}
       />
 
-      <details className="mt-6 border-t pt-4">
-        <summary className="w-fit cursor-pointer text-sm font-medium text-primary hover:underline">
+      <details className="mt-6">
+        <summary className="text-link w-fit cursor-pointer text-sm">
           Show as a table
         </summary>
         <table className="mt-3 w-full text-sm">

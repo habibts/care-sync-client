@@ -8,14 +8,14 @@ export function Logo({ className }: { className?: string }) {
     <Link
       href="/"
       aria-label="CareSync home"
-      className={cn("flex items-center gap-2 font-heading text-lg font-bold", className)}
+      className={cn(
+        "flex items-center gap-2 rounded-sm font-heading text-2xl font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className,
+      )}
     >
-      <span className="grid size-9 place-items-center rounded-xl bg-brand-gradient text-primary-foreground shadow-md shadow-primary/25">
-        <HeartPulse className="size-5" strokeWidth={2.25} />
-      </span>
-      <span>
-        Care<span className="text-brand-gradient">Sync</span>
-      </span>
+      <HeartPulse className="size-6.5 text-primary" strokeWidth={2.25} aria-hidden="true" />
+      {/* The heading font sits a little high, so nudge it level with the icon */}
+      <span className="translate-y-px leading-none">CareSync</span>
     </Link>
   );
 }

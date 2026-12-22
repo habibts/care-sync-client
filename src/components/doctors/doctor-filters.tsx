@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LoaderCircle, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,6 @@ import {
   sortOptions,
   toQueryString,
 } from "@/lib/doctor-query";
-import { cn } from "@/lib/utils";
 
 type Option = { value: string; label: string };
 
@@ -129,7 +128,7 @@ export function DoctorsToolbar({
 
       <div className="flex gap-2">
         <Select value={query.sort} onValueChange={(sort) => update({ sort })}>
-          <SelectTrigger className="h-11! flex-1 sm:w-52" aria-label="Sort doctors">
+          <SelectTrigger className="h-11! flex-1 sm:w-56" aria-label="Sort doctors">
             {/* Label passed in so it shows before the page finishes loading */}
             <SelectValue>{sortOptions.find((o) => o.value === query.sort)?.label}</SelectValue>
           </SelectTrigger>
@@ -148,14 +147,14 @@ export function DoctorsToolbar({
             <Button variant="outline" className="h-11 gap-2 lg:hidden">
               <SlidersHorizontal /> Filters
               {activeFilterCount > 0 && (
-                <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground">
-                  {activeFilterCount}
-                  <span className="sr-only"> active</span>
+                <span className="tabular-nums">
+                  ({activeFilterCount}
+                  <span className="sr-only"> active</span>)
                 </span>
               )}
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="w-80 overflow-y-auto">
+          <SheetContent side="left" className="w-80 gap-2 overflow-y-auto">
             <SheetHeader>
               <SheetTitle>Filters</SheetTitle>
               <SheetDescription>Results update as you choose.</SheetDescription>
@@ -267,7 +266,7 @@ function FilterGroup({
   );
 }
 
-/** A row of pill buttons where one (or "Any") is selected. */
+/** A short list of radio buttons where one (or "Any") is selected. */
 function ChoiceGroup({
   label,
   options,
@@ -279,30 +278,29 @@ function ChoiceGroup({
   value: string;
   onChange: (value: string) => void;
 }) {
+  // The panel can be on the page twice (sidebar and sheet), so each needs its own group name
+  const name = useId();
   const choices = [{ value: "", label: "Any" }, ...options];
   return (
-    <fieldset className="space-y-2">
+    <fieldset>
       <legend className="text-sm font-semibold">{label}</legend>
-      <div className="flex flex-wrap gap-2 pt-2">
-        {choices.map((choice) => {
-          const selected = choice.value === value;
-          return (
-            <button
-              key={choice.value || "any"}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onChange(choice.value)}
-              className={cn(
-                "rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                selected
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
-              )}
-            >
-              {choice.label}
-            </button>
-          );
-        })}
+      <div className="mt-1.5">
+        {choices.map((choice) => (
+          <label
+            key={choice.value || "any"}
+            className="flex w-fit cursor-pointer items-center gap-2.5 py-1 text-sm text-muted-foreground hover:text-foreground has-checked:font-medium has-checked:text-foreground"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={choice.value}
+              checked={choice.value === value}
+              onChange={() => onChange(choice.value)}
+              className="size-4 accent-primary"
+            />
+            {choice.label}
+          </label>
+        ))}
       </div>
     </fieldset>
   );

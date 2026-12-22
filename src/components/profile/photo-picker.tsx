@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImageUp, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { checkPhoto, PHOTO_MAX_MB, PHOTO_TYPES } from "@/lib/files";
@@ -33,7 +32,7 @@ export function PhotoPicker({
   }
 
   return (
-    <div className="flex flex-col items-center text-center">
+    <div className="flex flex-wrap items-center gap-x-5 lg:block">
       <Avatar className="size-28">
         {photoUrl && <AvatarImage src={photoUrl} alt="Your profile photo" />}
         <AvatarFallback className="bg-secondary text-3xl font-semibold text-secondary-foreground">
@@ -50,14 +49,14 @@ export function PhotoPicker({
         aria-hidden="true"
         tabIndex={-1}
       />
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
+      <div className="mt-4 flex max-lg:mt-0 flex-wrap gap-2">
         <Button
           type="button"
           variant="outline"
           onClick={() => inputRef.current?.click()}
           aria-describedby="photo-help"
         >
-          <ImageUp aria-hidden="true" /> {photoUrl ? "Change photo" : "Add photo"}
+          {photoUrl ? "Change photo" : "Add photo"}
         </Button>
         {photoUrl && (
           <Button
@@ -68,15 +67,15 @@ export function PhotoPicker({
               onRemove();
             }}
           >
-            <Trash2 aria-hidden="true" /> Remove
+            Remove
           </Button>
         )}
       </div>
-      <p id="photo-help" className="mt-3 text-xs text-muted-foreground">
+      <p id="photo-help" className="mt-2.5 w-full text-xs text-muted-foreground">
         JPG, PNG or WebP, up to {PHOTO_MAX_MB} MB
       </p>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-destructive">
+        <p role="alert" className="mt-2 w-full text-sm text-destructive">
           {error}
         </p>
       )}

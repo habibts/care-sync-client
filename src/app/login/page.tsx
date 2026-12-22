@@ -28,11 +28,11 @@ export default async function LoginPage({
     >
       <GoogleButton />
       <LoginForm />
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-7 text-muted-foreground">
         New to CareSync?{" "}
         <Link
           href={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"}
-          className="font-medium text-primary hover:underline"
+          className="text-link"
         >
           Create an account
         </Link>

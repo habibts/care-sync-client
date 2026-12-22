@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarPlus, Hospital, Pencil, Trash2, Video } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { SlotForm } from "@/components/dashboard/operator/slot-form";
@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -72,17 +73,21 @@ export function ScheduleManager({
         description={`${openCount} open and ${slots.length - openCount} booked.`}
       >
         <Button size="lg" onClick={() => setEditing("new")}>
-          <CalendarPlus aria-hidden="true" /> Add slot
+          <Plus aria-hidden="true" /> Add slot
         </Button>
       </DashboardHeading>
 
-      <div className="grid gap-7">
+      <div className="grid gap-4">
         {days.map((day) => {
           const daySlots = slots.filter((slot) => slot.startsAt.startsWith(day));
           return (
-            <section key={day} aria-label={formatLongDay(daySlots[0].startsAt)}>
-              <h2 className="font-semibold">{formatLongDay(daySlots[0].startsAt)}</h2>
-              <ul className="mt-3 divide-y rounded-2xl border bg-card shadow-sm">
+            <section
+              key={day}
+              className="surface grid animate-enter gap-x-6 gap-y-1 px-4 py-3 sm:px-5 xl:grid-cols-[13rem_1fr]"
+              aria-label={formatLongDay(daySlots[0].startsAt)}
+            >
+              <h2 className="pt-2.5 text-lg">{formatLongDay(daySlots[0].startsAt)}</h2>
+              <ul className="divide-y">
                 {daySlots.map((slot) => (
                   <SlotRow
                     key={slot._id}
@@ -96,9 +101,7 @@ export function ScheduleManager({
           );
         })}
         {days.length === 0 && (
-          <p className="rounded-2xl border border-dashed px-6 py-14 text-center text-muted-foreground">
-            You have no slots yet. Add one so patients can book you.
-          </p>
+          <EmptyState title="You have no slots yet" description="Add one so patients can book you." />
         )}
       </div>
 
@@ -135,19 +138,17 @@ function SlotRow({
   onRemove: () => void;
 }) {
   const time = `${formatTime(slot.startsAt)} to ${formatTime(slot.endsAt)}`;
-  const ModeIcon = slot.mode === "online" ? Video : Hospital;
 
   return (
-    <li className="flex min-h-15 items-center gap-3 px-4 py-3 sm:px-5">
+    <li className="flex min-h-13 items-center gap-3 py-1.5">
       <div className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-6">
-        <p className="font-medium tabular-nums sm:w-44">{time}</p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground sm:mt-0">
-          <ModeIcon className="size-4 shrink-0" aria-hidden="true" />
+        <p className="font-semibold tabular-nums sm:w-46">{time}</p>
+        <p className="text-sm text-muted-foreground">
           {slot.mode === "online" ? "Online" : "In person"}, {formatFee(slot.fee)}
         </p>
       </div>
       {slot.isBooked ? (
-        <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-medium text-secondary-foreground">
+        <span className="rounded-sm bg-secondary px-2 py-0.5 text-xs font-semibold text-secondary-foreground">
           Booked
         </span>
       ) : (

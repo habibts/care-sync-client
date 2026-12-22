@@ -16,7 +16,7 @@ export function TableSearch({
   view: string;
 }) {
   return (
-    <Form action={path} replace scroll={false} role="search" className="flex w-full gap-2 md:w-80">
+    <Form action={path} replace scroll={false} role="search" className="flex w-full gap-2 md:mb-2.5 md:w-84">
       <input type="hidden" name="view" value={view} />
       <Input
         // The key makes the box follow the URL when Back is pressed
@@ -26,7 +26,7 @@ export function TableSearch({
         defaultValue={query}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-9"
+        className="h-10"
       />
       <Button type="submit" variant="outline" size="icon-lg" aria-label="Search">
         <Search aria-hidden="true" />

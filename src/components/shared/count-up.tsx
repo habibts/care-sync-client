@@ -1,57 +1,52 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, useInView, useReducedMotion } from "motion/react";
-
-/** Splits "10,000+" into { prefix: "", target: 10000, decimals: 0, suffix: "+" }. */
-function parseValue(value: string) {
-  const match = value.match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);
-  if (!match) return null;
-  const [, prefix, number, suffix] = match;
-  const decimals = number.split(".")[1]?.length ?? 0;
-  return { prefix, target: Number(number.replace(/,/g, "")), decimals, suffix };
-}
+import { animate } from "motion/react";
 
 /**
- * Counts a stat up from 0 the first time it scrolls into view, e.g. "10,000+" or "98.4%".
- * Screen readers always get the final value; the moving number is hidden from them.
- * With "reduce motion" on (or a value that isn't a number) the final value is shown at once.
+ * Counts a number up the first time it scrolls into view, e.g. "10,000+" or "98.4%".
+ * The real value is in the page from the start, and screen readers only get that one.
  */
-export function CountUp({ value, className }: { value: string; className?: string }) {
+export function CountUp({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-40px" });
-  const reduceMotion = useReducedMotion();
-  const parsed = parseValue(value);
-
-  const format = (n: number) =>
-    parsed
-      ? `${parsed.prefix}${n.toLocaleString("en-US", {
-          minimumFractionDigits: parsed.decimals,
-          maximumFractionDigits: parsed.decimals,
-        })}${parsed.suffix}`
-      : value;
 
   useEffect(() => {
-    if (!inView || !parsed || reduceMotion || !ref.current) return;
     const node = ref.current;
-    const controls = animate(0, parsed.target, {
-      duration: 1.8,
-      ease: "easeOut",
-      onUpdate: (latest) => {
-        node.textContent = format(latest);
-      },
+    const match = value.match(/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/);
+    if (!node || !match || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (node.getBoundingClientRect().top < window.innerHeight) return;
+
+    const [, prefix, number, suffix] = match;
+    const digits = number.split(".")[1]?.length ?? 0;
+    const show = (n: number) => {
+      node.textContent = `${prefix}${n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}${suffix}`;
+    };
+    let controls: ReturnType<typeof animate> | undefined;
+
+    show(0);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      controls = animate(0, Number(number.replace(/,/g, "")), {
+        duration: 1.6,
+        ease: "easeOut",
+        onUpdate: show,
+      });
     });
-    return () => controls.stop();
-    // Runs once when the number first comes into view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inView]);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      controls?.stop();
+      node.textContent = value;
+    };
+  }, [value]);
 
   return (
-    <span className={className}>
+    <>
       <span className="sr-only">{value}</span>
       <span ref={ref} aria-hidden="true" className="tabular-nums">
-        {parsed && !reduceMotion ? format(0) : value}
+        {value}
       </span>
-    </span>
+    </>
   );
 }

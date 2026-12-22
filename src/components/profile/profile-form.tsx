@@ -100,27 +100,27 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
       method="post"
       onSubmit={handleSubmit}
       noValidate
-      className="grid items-start gap-6 lg:grid-cols-[18rem_1fr]"
+      className="grid animate-enter items-start gap-6 lg:grid-cols-[18rem_1fr]"
     >
-      <div className="rounded-2xl border bg-card p-6 shadow-sm">
+      <div className="surface p-5 sm:p-6">
         <PhotoPicker
           name={fields.name.trim() || profile.name}
           photoUrl={photoUrl}
           onSelect={(file) => setPhotoUrl(URL.createObjectURL(file))}
           onRemove={() => setPhotoUrl(null)}
         />
-        <div className="mt-6 border-t pt-5 text-center">
+        <div className="mt-6 border-t pt-4">
           <p className="font-heading text-lg font-semibold wrap-anywhere">{profile.name}</p>
-          <p className="mt-0.5 text-sm wrap-anywhere text-muted-foreground">{profile.email}</p>
-          <Badge variant="secondary" className="mt-3">
+          <p className="text-sm wrap-anywhere text-muted-foreground">{profile.email}</p>
+          <Badge variant="secondary" className="mt-2.5">
             {roleLabels[profile.role]}
           </Badge>
         </div>
       </div>
 
-      <div className="rounded-2xl border bg-card shadow-sm">
-        <div className="grid gap-5 p-6 sm:grid-cols-2 sm:p-8">
-          <h2 className="text-xl font-semibold sm:col-span-2">Personal information</h2>
+      <div className="surface p-5 sm:p-8">
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+          <h2 className="text-2xl sm:col-span-2">Personal information</h2>
 
           <FormField {...fieldProps("name")} label="Full name">
             <Input {...bind("name")} autoComplete="name" className="h-11" />
@@ -176,7 +176,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
           </FormField>
         </div>
 
-        <div className="flex flex-col-reverse gap-3 border-t px-6 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-8">
+        <div className="mt-8 flex flex-col-reverse gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-end">
           {hasChanges && (
             <>
               <p className="text-center text-sm text-muted-foreground sm:mr-auto">

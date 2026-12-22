@@ -1,31 +1,24 @@
 import { cn } from "@/lib/utils";
 
-/**
- * Standard heading used at the top of every home-page section:
- * a small eyebrow label, the title, and an optional description.
- */
+/** Section title with an optional sentence below it. */
 export function SectionHeading({
-  eyebrow,
+  id,
   title,
   description,
-  align = "left",
   className,
 }: {
-  eyebrow: string;
-  title: React.ReactNode;
+  /** Pair it with aria-labelledby on the section. */
+  id?: string;
+  title: string;
   description?: string;
-  align?: "left" | "center";
   className?: string;
 }) {
   return (
-    <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center", className)}>
-      <p className="text-sm font-semibold tracking-wide text-primary uppercase">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-bold text-balance sm:text-4xl">{title}</h2>
-      {description && (
-        <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {description}
-        </p>
-      )}
+    <div className={cn("max-w-2xl", className)}>
+      <h2 id={id} className="text-2xl sm:text-3xl">
+        {title}
+      </h2>
+      {description && <p className="mt-3 text-pretty text-muted-foreground">{description}</p>}
     </div>
   );
 }

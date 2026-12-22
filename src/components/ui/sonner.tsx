@@ -33,12 +33,20 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--border-radius": "0.375rem",
+          // Sonner sets a system font of its own
+          fontFamily: "inherit",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          toast: "text-sm! shadow-lg! shadow-black/10!",
+          title: "font-semibold!",
+          description: "text-muted-foreground!",
+          success: "[&_[data-icon]]:text-primary",
+          info: "[&_[data-icon]]:text-primary",
+          error: "[&_[data-icon]]:text-destructive",
+          warning: "[&_[data-icon]]:text-destructive",
         },
       }}
       {...props}

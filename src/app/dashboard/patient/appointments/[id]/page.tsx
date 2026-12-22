@@ -32,7 +32,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
     <>
       <Link
         href={`/dashboard/patient/appointments?view=${status === "completed" || status === "cancelled" ? status : "upcoming"}`}
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground print:hidden"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring print:hidden"
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> My appointments
       </Link>
@@ -40,9 +40,9 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
         {prescription && <PrintButton />}
       </DashboardHeading>
 
-      <div className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8 print:border-0 print:p-0 print:shadow-none">
+      <div className="surface animate-enter p-5 sm:p-7 print:p-0">
         <StatusBadge status={status} />
-        <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 print:grid-cols-2">
+        <dl className="mt-5 grid gap-x-12 gap-y-5 border-y py-6 sm:grid-cols-2 print:grid-cols-2">
           {facts.map(([label, value]) => (
             <div key={label}>
               <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -52,7 +52,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
         </dl>
 
         {status === "confirmed" && (
-          <p className="mt-6 rounded-xl bg-secondary/60 p-4 text-sm leading-relaxed">
+          <p className="mt-6 rounded-lg bg-muted px-5 py-4">
             {mode === "online"
               ? "Your video call link will appear here 10 minutes before the start time."
               : "Please arrive 10 minutes early and bring any earlier reports."}
@@ -60,8 +60,8 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
         )}
 
         {prescription && (
-          <section className="mt-8 border-t pt-6" aria-labelledby="prescription-title">
-            <h2 id="prescription-title" className="text-xl font-semibold">
+          <section className="mt-9" aria-labelledby="prescription-title">
+            <h2 id="prescription-title" className="text-2xl">
               Prescription
             </h2>
             <div className="mt-4">

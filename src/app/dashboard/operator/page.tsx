@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Hospital, Video } from "lucide-react";
+import { CalendarPlus, Users, Wallet } from "lucide-react";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
+import { NowPanel } from "@/components/dashboard/now-panel";
+import { StatCards } from "@/components/dashboard/stat-cards";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { fromToday } from "@/data/from-today";
@@ -25,13 +27,17 @@ export default function OperatorDashboardPage() {
   const thisMonth = getMonthlyStats().at(-1);
 
   const numbers = [
-    { label: "Patients today", value: visits.length, href: `${base}/queue` },
+    { icon: <Users />, hue: 200, label: "Patients today", value: visits.length, href: `${base}/queue` },
     {
+      icon: <CalendarPlus />,
+      hue: 295,
       label: "Open slots",
       value: getMySlots().filter((slot) => !slot.isBooked).length,
       href: `${base}/schedule`,
     },
     {
+      icon: <Wallet />,
+      hue: 72,
       label: "Earned this month",
       value: formatFee(thisMonth?.revenue ?? 0),
       href: `${base}/earnings`,
@@ -46,85 +52,60 @@ export default function OperatorDashboardPage() {
         </Button>
       </DashboardHeading>
 
-      <div className="grid gap-5">
-        <section className="rounded-2xl border bg-card p-6 shadow-sm" aria-labelledby="current">
-          <h2 id="current" className="text-lg font-semibold">
-            {current?.status === "in-progress" ? "With you now" : "Next patient"}
+      {current ? (
+        <NowPanel
+          title={current.status === "in-progress" ? "With you now" : "Next patient"}
+          startsAt={current.startsAt}
+          name={current.patient.name}
+          details={[current.reason, current.mode === "online" ? "Online" : "In person"]}
+          href={`${base}/queue?visit=${current._id}`}
+          action={current.status === "in-progress" ? "Continue consultation" : "Open patient"}
+        />
+      ) : (
+        <p className="surface p-5">No more patients today.</p>
+      )}
+
+      {/* The day's list gets the space; the numbers sit beside it on wide screens */}
+      <div className="mt-8 grid items-start gap-6 xl:grid-cols-[1fr_17rem]">
+        <section aria-labelledby="today" className="min-w-0">
+          <h2 id="today" className="text-xl">
+            Today&apos;s patients
           </h2>
-          {current ? (
-            <div className="mt-3 flex flex-col gap-5 sm:flex-row sm:items-center">
-              <div className="min-w-0 flex-1">
-                <p className="text-xl font-semibold">{current.patient.name}</p>
-                <p className="mt-1 text-muted-foreground">{current.reason}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {formatTime(current.startsAt)},{" "}
-                  {current.mode === "online" ? "online" : "in person"}
-                </p>
-              </div>
-              <Button size="lg" className="shrink-0" asChild>
-                <Link href={`${base}/queue?visit=${current._id}`}>
-                  {current.status === "in-progress" ? "Continue consultation" : "Open patient"}
-                </Link>
-              </Button>
-            </div>
+          {visits.length > 0 ? (
+            <ul className="surface mt-3 divide-y overflow-hidden">
+              {visits.map((visit) => (
+                <li key={visit._id}>
+                  <Link
+                    href={`${base}/queue?visit=${visit._id}`}
+                    className="group grid grid-cols-[5.5rem_1fr_auto] items-center gap-x-3 px-4 py-3.5 transition-colors outline-none hover:bg-muted focus-visible:bg-muted sm:px-5"
+                  >
+                    <span className="font-heading text-lg font-semibold tabular-nums">
+                      {formatTime(visit.startsAt)}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">
+                        {visit.patient.name}
+                      </span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {visit.reason}, {visit.mode === "online" ? "online" : "in person"}
+                      </span>
+                    </span>
+                    <StatusBadge status={visit.status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p className="mt-3 text-muted-foreground">No more patients today.</p>
+            <p className="surface mt-3 p-5 text-muted-foreground">No one is booked for today.</p>
           )}
         </section>
 
-        <ul className="grid grid-cols-3 divide-x rounded-2xl border bg-card shadow-sm">
-          {numbers.map((item) => (
-            <li key={item.label}>
-              <Link href={item.href} className="group block px-3 py-5 sm:px-6">
-                <span className="block font-heading text-xl font-bold sm:text-3xl">
-                  {item.value}
-                </span>
-                <span className="mt-1 block text-sm text-muted-foreground group-hover:text-primary group-hover:underline">
-                  {item.label}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        {visits.length > 0 && (
-          <section className="rounded-2xl border bg-card p-6 shadow-sm" aria-labelledby="today">
-            <h2 id="today" className="text-lg font-semibold">
-              Today&apos;s patients
-            </h2>
-            <ul className="mt-3 divide-y">
-              {visits.map((visit) => {
-                const ModeIcon = visit.mode === "online" ? Video : Hospital;
-                return (
-                  <li key={visit._id}>
-                    <Link
-                      href={`${base}/queue?visit=${visit._id}`}
-                      className="group flex items-center gap-3 py-3.5 sm:gap-5"
-                    >
-                      <span className="w-18 shrink-0 text-sm font-medium tabular-nums">
-                        {formatTime(visit.startsAt)}
-                      </span>
-                      <span className="min-w-0 flex-1 text-sm">
-                        <span className="block truncate font-medium group-hover:text-primary">
-                          {visit.patient.name}
-                        </span>
-                        <span className="flex items-center gap-1.5 text-muted-foreground">
-                          <ModeIcon className="size-3.5 shrink-0" aria-hidden="true" />
-                          {visit.mode === "online" ? "Online" : "In person"}
-                        </span>
-                      </span>
-                      <StatusBadge status={visit.status} />
-                      <ArrowRight
-                        className="hidden size-4 text-muted-foreground sm:block"
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
+        <section aria-labelledby="numbers">
+          <h2 id="numbers" className="mb-3 text-xl">
+            At a glance
+          </h2>
+          <StatCards stats={numbers} stacked />
+        </section>
       </div>
     </>
   );

@@ -2,17 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarCheck, Hospital, Lock, Video } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { formatFee } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ConsultationMode, SlotDay } from "@/types";
 
-const modeDetails: Record<ConsultationMode, { label: string; icon: typeof Video; note: string }> = {
-  online: { label: "Online", icon: Video, note: "Video call link in your dashboard" },
-  "in-person": { label: "In-person", icon: Hospital, note: "Visit the clinic at your time" },
+const modeDetails: Record<ConsultationMode, { label: string; note: string }> = {
+  online: { label: "Online", note: "Video link in your dashboard" },
+  "in-person": { label: "In person", note: "At the clinic, at your time" },
 };
+
+const focusRing =
+  "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card";
 
 /**
  * Pick a consultation type, a day and an open time, then book.
@@ -66,24 +68,18 @@ export function BookingPanel({
   };
 
   return (
-    <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold">Book an appointment</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Times shown in Bangladesh time</p>
-        </div>
-        <p className="text-right">
-          <span className="block font-heading text-2xl font-bold">{formatFee(fee)}</span>
-          <span className="text-xs text-muted-foreground">per visit</span>
-        </p>
+    <div className="surface p-5 shadow-lift sm:p-6">
+      <div className="flex items-baseline justify-between gap-4 border-b pb-4">
+        <h2 className="text-xl">Book a visit</h2>
+        <p className="font-heading text-xl font-semibold tabular-nums">{formatFee(fee)}</p>
       </div>
 
       {/* 1. Consultation type */}
-      <fieldset className="mt-6">
+      <fieldset className="mt-5">
         <legend className="text-sm font-semibold">Consultation type</legend>
         <div className={cn("mt-2 grid gap-2", modes.length > 1 && "grid-cols-2")}>
           {modes.map((option) => {
-            const { label, icon: Icon, note } = modeDetails[option];
+            const { label, note } = modeDetails[option];
             const selected = option === mode;
             return (
               <button
@@ -92,16 +88,13 @@ export function BookingPanel({
                 aria-pressed={selected}
                 onClick={() => setMode(option)}
                 className={cn(
-                  "flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  selected
-                    ? "border-primary bg-secondary text-secondary-foreground"
-                    : "hover:border-primary/40",
+                  "rounded-md border px-3 py-2.5 text-left transition-colors",
+                  focusRing,
+                  selected ? "border-primary bg-secondary/60" : "border-input hover:border-foreground/50",
                 )}
               >
-                <span className="flex items-center gap-1.5 text-sm font-semibold">
-                  <Icon className="size-4" aria-hidden="true" /> {label}
-                </span>
-                <span className={cn("text-xs", !selected && "text-muted-foreground")}>{note}</span>
+                <span className="block text-sm font-semibold">{label}</span>
+                <span className="block text-xs text-muted-foreground">{note}</span>
               </button>
             );
           })}
@@ -110,8 +103,8 @@ export function BookingPanel({
 
       {/* 2. Day */}
       <fieldset className="mt-6">
-        <legend className="text-sm font-semibold">Choose a day</legend>
-        <div className="mt-2 grid grid-cols-5 gap-1.5">
+        <legend className="text-sm font-semibold">Day</legend>
+        <div className="mt-2 grid grid-cols-5 divide-x rounded-md border border-input">
           {days.map((option, index) => {
             const selected = index === dayIndex;
             const open = openCount(index);
@@ -126,15 +119,16 @@ export function BookingPanel({
                   setSlotId(null);
                 }}
                 className={cn(
-                  "flex flex-col items-center rounded-xl border py-2 transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                  selected
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "hover:border-primary/40",
+                  "flex flex-col items-center py-2 transition-colors first:rounded-l-[6px] last:rounded-r-[6px] focus-visible:z-10",
+                  focusRing,
+                  selected ? "bg-primary text-primary-foreground" : "hover:bg-accent",
                 )}
               >
                 <span className={cn("text-xs", !selected && "text-muted-foreground")}>{option.weekday}</span>
-                <span className="font-heading text-lg leading-tight font-bold">{option.day}</span>
-                <span className={cn("text-[0.7rem]", !selected && "text-muted-foreground")}>
+                <span className="font-heading text-xl leading-tight font-semibold tabular-nums">
+                  {option.day}
+                </span>
+                <span className={cn("text-xs", !selected && "text-muted-foreground")}>
                   {open} open
                 </span>
               </button>
@@ -145,7 +139,9 @@ export function BookingPanel({
 
       {/* 3. Time */}
       <fieldset className="mt-6">
-        <legend className="text-sm font-semibold">Choose a time</legend>
+        <legend className="text-sm font-semibold">
+          Time <span className="font-normal text-muted-foreground">(Bangladesh time)</span>
+        </legend>
         {day && day.slots.some((slot) => !slot.isBooked) ? (
           <div className="mt-2 grid grid-cols-3 gap-2">
             {day.slots.map((slot) => {
@@ -159,10 +155,11 @@ export function BookingPanel({
                   aria-label={slot.isBooked ? `${slot.label}, already booked` : slot.label}
                   onClick={() => setSlotId(slot._id)}
                   className={cn(
-                    "rounded-lg border px-2 py-2 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                    slot.isBooked && "cursor-not-allowed border-dashed text-muted-foreground/60 line-through",
-                    !slot.isBooked && !selected && "hover:border-primary/50 hover:bg-secondary",
-                    selected && "border-transparent bg-brand-gradient text-primary-foreground shadow-md",
+                    "rounded-md border py-2 text-sm font-medium tabular-nums transition-[color,background-color,border-color,scale] duration-200 active:scale-95",
+                    focusRing,
+                    slot.isBooked && "cursor-not-allowed border-transparent text-muted-foreground line-through",
+                    !slot.isBooked && !selected && "border-input hover:border-primary hover:bg-secondary/60",
+                    selected && "border-primary bg-primary text-primary-foreground",
                   )}
                 >
                   {slot.label}
@@ -171,32 +168,31 @@ export function BookingPanel({
             })}
           </div>
         ) : (
-          <p className="mt-2 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+          <p className="mt-2 rounded-md bg-muted px-4 py-3.5 text-sm text-muted-foreground">
             No open times on this day. Please choose another day.
           </p>
         )}
       </fieldset>
 
       {/* Summary + book */}
-      <div className="mt-6 border-t pt-5">
-        {selectedSlot ? (
-          <p className="flex items-start gap-2 text-sm">
-            <CalendarCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-            <span>
+      <div className="mt-6 border-t pt-4">
+        <p className="text-sm">
+          {selectedSlot ? (
+            <>
               <span className="font-semibold">
-                {day.weekday}, {day.day} {day.month} · {selectedSlot.label}
+                {day.weekday}, {day.day} {day.month} at {selectedSlot.label}
               </span>
-              <span className="text-muted-foreground"> · {modeDetails[mode].label} consultation</span>
-            </span>
-          </p>
-        ) : (
-          <p className="text-sm text-muted-foreground">Select a time to continue.</p>
-        )}
-        <Button size="lg" className="mt-4 h-11 w-full" disabled={!selectedSlot} onClick={book}>
-          {selectedSlot ? `Book ${selectedSlot.label} · ${formatFee(fee)}` : "Book this slot"}
+              , {modeDetails[mode].label.toLowerCase()}
+            </>
+          ) : (
+            <span className="text-muted-foreground">Choose a time to continue.</span>
+          )}
+        </p>
+        <Button size="lg" className="mt-3 h-12 w-full text-base" disabled={!selectedSlot} onClick={book}>
+          {selectedSlot ? `Book ${selectedSlot.label}` : "Book this time"}
         </Button>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-          <Lock className="size-3.5" aria-hidden="true" /> Secure payment via SSLCommerz after booking
+        <p className="mt-3 text-xs text-muted-foreground">
+          You pay the fee through SSLCommerz after booking.
         </p>
       </div>
     </div>

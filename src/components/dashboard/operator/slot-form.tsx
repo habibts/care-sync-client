@@ -1,6 +1,5 @@
 "use client";
 
-import { Hospital, Video } from "lucide-react";
 import { useState } from "react";
 import { ChoiceCards } from "@/components/shared/choice-cards";
 import { FormField } from "@/components/shared/form-field";
@@ -13,8 +12,8 @@ import { findOverlap, MAX_SLOT_MINUTES, MIN_SLOT_MINUTES, toIso } from "@/lib/sl
 import type { ConsultationMode, DoctorSlot } from "@/types";
 
 const modes = [
-  { value: "in-person", label: "In person", icon: Hospital },
-  { value: "online", label: "Online", icon: Video },
+  { value: "in-person", label: "In person" },
+  { value: "online", label: "Online" },
 ] as const;
 
 /** Adds a slot, or edits `slot` when one is given. */

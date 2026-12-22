@@ -10,7 +10,7 @@ export function GoogleButton() {
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full"
+        className="h-12 w-full text-base"
         // TODO (auth step): authClient.signIn.social({ provider: "google" })
         onClick={() =>
           toast.info("Google login isn't connected yet.", {

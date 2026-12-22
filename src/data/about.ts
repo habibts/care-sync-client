@@ -1,14 +1,5 @@
 // Text and sample people for the About page.
 
-import {
-  BadgeCheck,
-  Bot,
-  CalendarCheck,
-  LockKeyhole,
-  type LucideIcon,
-  ReceiptText,
-  Siren,
-} from "lucide-react";
 import { allDoctors, departments } from "@/data/sample-data";
 
 /** The problems CareSync was built to solve, each with our answer. */
@@ -32,34 +23,28 @@ export const problems: { problem: string; answer: string }[] = [
 ];
 
 /** The rules every doctor, clinic and feature on CareSync follows. */
-export const clinicalStandards: { icon: LucideIcon; title: string; description: string }[] = [
+export const clinicalStandards: { title: string; description: string }[] = [
   {
-    icon: BadgeCheck,
     title: "Licenses are checked first",
     description: "An admin reviews each doctor's medical license before the profile goes live.",
   },
   {
-    icon: CalendarCheck,
     title: "One patient per slot",
     description: "A confirmed time can't be booked twice, so doctors aren't rushed between patients.",
   },
   {
-    icon: Bot,
     title: "AI guides, doctors diagnose",
     description: "The assistant only suggests a department. Diagnosis and treatment stay with doctors.",
   },
   {
-    icon: LockKeyhole,
     title: "Health records stay private",
     description: "Your history is visible to you and to the doctors you book with.",
   },
   {
-    icon: ReceiptText,
     title: "Clear fees and receipts",
     description: "You see the price before paying and get a receipt for every payment.",
   },
   {
-    icon: Siren,
     title: "Emergencies come first",
     description: "CareSync is not an emergency service. We always point urgent cases to 999.",
   },
@@ -67,12 +52,12 @@ export const clinicalStandards: { icon: LucideIcon; title: string; description: 
 
 // What each adviser reviews, by department.
 const advisoryFocus: Record<string, string> = {
-  cardiology: "Heart care and urgent warning signs",
-  neurology: "Stroke and nerve care guidance",
-  pediatrics: "Children's health and safety",
-  dermatology: "Skin care and safe online visits",
-  orthopedics: "Bone, joint and recovery care",
-  "general-medicine": "First visits and referrals",
+  cardiology: "heart care and urgent warning signs",
+  neurology: "stroke and nerve care guidance",
+  pediatrics: "children's health and safety",
+  dermatology: "skin care and safe online visits",
+  orthopedics: "bone, joint and recovery care",
+  "general-medicine": "first visits and referrals",
 };
 
 // Sample data: the most experienced verified doctor from each department.

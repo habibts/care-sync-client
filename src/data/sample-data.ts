@@ -3,6 +3,7 @@
 // (the comment above each export names the future endpoint).
 // Doctors, clinics and patients here are fictional.
 
+import { fromToday } from "@/data/from-today";
 import type { Clinic, Department, DoctorSummary, Testimonial, TrustMetric } from "@/types";
 
 // Future: GET /api/departments
@@ -80,7 +81,7 @@ export const featuredDoctors: DoctorSummary[] = [
     reviewCount: 312,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-18T16:30:00+06:00",
+    nextAvailable: fromToday(1, "16:30"),
   },
   {
     _id: "doc-2",
@@ -97,7 +98,7 @@ export const featuredDoctors: DoctorSummary[] = [
     reviewCount: 204,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-18T19:00:00+06:00",
+    nextAvailable: fromToday(1, "19:00"),
   },
   {
     _id: "doc-3",
@@ -114,7 +115,7 @@ export const featuredDoctors: DoctorSummary[] = [
     reviewCount: 276,
     isVerifiedBadge: true,
     modes: ["in-person"],
-    nextAvailable: "2026-12-19T10:00:00+06:00",
+    nextAvailable: fromToday(2, "10:00"),
   },
   {
     _id: "doc-4",
@@ -131,7 +132,7 @@ export const featuredDoctors: DoctorSummary[] = [
     reviewCount: 188,
     isVerifiedBadge: true,
     modes: ["in-person"],
-    nextAvailable: "2026-12-19T17:15:00+06:00",
+    nextAvailable: fromToday(2, "17:15"),
   },
   {
     _id: "doc-5",
@@ -148,7 +149,7 @@ export const featuredDoctors: DoctorSummary[] = [
     reviewCount: 159,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-18T18:00:00+06:00",
+    nextAvailable: fromToday(1, "18:00"),
   },
   {
     _id: "doc-6",
@@ -165,7 +166,7 @@ export const featuredDoctors: DoctorSummary[] = [
     reviewCount: 231,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-18T20:30:00+06:00",
+    nextAvailable: fromToday(1, "20:30"),
   },
 ];
 
@@ -238,7 +239,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 142,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-19T15:00:00+06:00",
+    nextAvailable: fromToday(2, "15:00"),
   },
   {
     _id: "doc-8",
@@ -255,7 +256,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 98,
     isVerifiedBadge: true,
     modes: ["online"],
-    nextAvailable: "2026-12-18T21:00:00+06:00",
+    nextAvailable: fromToday(1, "21:00"),
   },
   {
     _id: "doc-9",
@@ -272,7 +273,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 221,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-18T17:30:00+06:00",
+    nextAvailable: fromToday(1, "17:30"),
   },
   {
     _id: "doc-10",
@@ -289,7 +290,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 76,
     isVerifiedBadge: false,
     modes: ["in-person"],
-    nextAvailable: "2026-12-20T11:00:00+06:00",
+    nextAvailable: fromToday(3, "11:00"),
   },
   {
     _id: "doc-11",
@@ -306,7 +307,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 133,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-21T10:30:00+06:00",
+    nextAvailable: fromToday(4, "10:30"),
   },
   {
     _id: "doc-12",
@@ -323,7 +324,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 389,
     isVerifiedBadge: true,
     modes: ["in-person", "online"],
-    nextAvailable: "2026-12-18T15:45:00+06:00",
+    nextAvailable: fromToday(1, "15:45"),
   },
   {
     _id: "doc-13",
@@ -340,7 +341,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 117,
     isVerifiedBadge: true,
     modes: ["in-person"],
-    nextAvailable: "2026-12-19T09:30:00+06:00",
+    nextAvailable: fromToday(2, "09:30"),
   },
   {
     _id: "doc-14",
@@ -357,7 +358,7 @@ const otherDoctors: DoctorSummary[] = [
     reviewCount: 265,
     isVerifiedBadge: true,
     modes: ["in-person"],
-    nextAvailable: "2026-12-22T16:00:00+06:00",
+    nextAvailable: fromToday(5, "16:00"),
   },
 ];
 

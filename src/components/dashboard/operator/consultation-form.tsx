@@ -65,12 +65,12 @@ export function ConsultationForm({
   return (
     <form method="post" onSubmit={handleSubmit} noValidate className="grid gap-6">
       <fieldset>
-        <legend className="font-semibold">Prescription</legend>
+        <legend className="font-heading text-lg font-semibold">Prescription</legend>
         <div className="mt-3 grid gap-3">
           {rows.map((row, index) => (
             <div
               key={row.key}
-              className="grid grid-cols-[1fr_1fr_auto] gap-2 rounded-xl border p-3 sm:grid-cols-[1.2fr_1.4fr_0.8fr_auto] sm:border-0 sm:p-0"
+              className="grid grid-cols-[1fr_1fr_auto] gap-2 rounded-md border p-3 sm:grid-cols-[1.2fr_1.4fr_0.8fr_auto] sm:border-0 sm:p-0"
             >
               <Input
                 value={row.name}

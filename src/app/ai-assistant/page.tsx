@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Check, Siren, X } from "lucide-react";
 import { Chat } from "@/components/assistant/chat";
 import { siteConfig } from "@/lib/constants";
 
@@ -19,62 +18,49 @@ const cannotDo = ["Diagnose an illness", "Prescribe or change medicine", "Replac
 export default function AiAssistantPage() {
   return (
     // Mobile order: title, chat, notes. Desktop: title and notes on the left, chat on the right.
-    <div className="container-page grid gap-x-12 gap-y-6 py-8 lg:grid-cols-[1fr_1.7fr] lg:grid-rows-[auto_1fr] lg:py-10">
+    <div className="container-page grid gap-x-10 gap-y-8 pt-8 sm:pt-12 lg:grid-cols-[1fr_1.7fr] lg:grid-rows-[auto_1fr]">
       <div>
-        <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-          AI Health Assistant
-        </p>
-        <h1 className="mt-3 text-3xl font-bold text-balance sm:text-4xl">
-          Not sure which doctor you need?
-        </h1>
-        <p className="mt-3 leading-relaxed text-muted-foreground">
-          Describe what you&apos;re feeling and get a suggested department and specialists.
+        <h1 className="text-3xl sm:text-4xl">Not sure which doctor you need?</h1>
+        <p className="mt-3 text-lg text-pretty text-muted-foreground">
+          Describe what you&apos;re feeling and the AI Health Assistant will suggest a department
+          and doctors who can help.
         </p>
       </div>
 
-      <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="min-w-0 animate-enter [animation-delay:100ms] lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <Chat />
       </div>
 
-      <aside className="space-y-6 text-sm" aria-label="About the assistant">
-        <div className="grid gap-6 border-t pt-6 sm:grid-cols-2 lg:grid-cols-1">
-          <div>
-            <h2 className="text-base font-semibold">What it can do</h2>
-            <ul className="mt-3 space-y-2">
-              {canDo.map((item) => (
-                <li key={item} className="flex gap-2.5">
-                  <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h2 className="text-base font-semibold">What it can&apos;t do</h2>
-            <ul className="mt-3 space-y-2 text-muted-foreground">
-              {cannotDo.map((item) => (
-                <li key={item} className="flex gap-2.5">
-                  <X className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <p className="flex gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 p-4 leading-relaxed">
-          <Siren className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
-          <span>
-            In an emergency, don&apos;t use the chat. Call{" "}
-            <a
-              href={`tel:${siteConfig.emergencyPhone}`}
-              className="font-semibold text-destructive hover:underline"
-            >
-              {siteConfig.emergencyPhone}
-            </a>{" "}
-            or go to the nearest hospital.
-          </span>
+      <aside aria-label="About the assistant">
+        <p className="rounded-xl border border-destructive/25 bg-destructive/8 px-5 py-4 text-pretty">
+          <strong className="font-semibold text-destructive">In an emergency, don&apos;t use the chat.</strong>{" "}
+          Call{" "}
+          <a
+            href={`tel:${siteConfig.emergencyPhone}`}
+            className="font-semibold text-destructive underline underline-offset-4"
+          >
+            {siteConfig.emergencyPhone}
+          </a>{" "}
+          or go to the nearest hospital.
         </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <NoteList title="What it can do" items={canDo} />
+          <NoteList title="What it can't do" items={cannotDo} />
+        </div>
       </aside>
+    </div>
+  );
+}
+
+function NoteList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div className="surface p-5">
+      <h2 className="text-lg">{title}</h2>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground marker:text-primary">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
     </div>
   );
 }

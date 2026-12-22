@@ -39,7 +39,7 @@ export default function PaymentsPage() {
             <td className="hidden md:table-cell">
               {payment.transactionId ? (
                 <>
-                  <p className="font-mono text-xs">{payment.transactionId}</p>
+                  <p className="text-sm wrap-anywhere tabular-nums">{payment.transactionId}</p>
                   <p className="mt-0.5 text-muted-foreground">{payment.method}</p>
                 </>
               ) : (

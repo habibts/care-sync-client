@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { MessageSquare, Send, Ticket } from "lucide-react";
 import { toast } from "sonner";
 import { ChoiceCards } from "@/components/shared/choice-cards";
 import { FormField } from "@/components/shared/form-field";
@@ -21,8 +20,8 @@ import { isEmail } from "@/lib/validation";
 type FormType = "message" | "ticket";
 
 const formTypes = [
-  { value: "message", label: "Send a message", icon: MessageSquare },
-  { value: "ticket", label: "Open a support ticket", icon: Ticket },
+  { value: "message", label: "Send a message" },
+  { value: "ticket", label: "Open a support ticket" },
 ] as const;
 
 const ticketCategories = [
@@ -84,10 +83,9 @@ export function ContactForm() {
       method="post"
       onSubmit={handleSubmit}
       noValidate
-      className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8"
       aria-labelledby="form-title"
     >
-      <h2 id="form-title" className="text-2xl font-bold">
+      <h2 id="form-title" className="text-2xl">
         How can we help?
       </h2>
 
@@ -150,8 +148,8 @@ export function ContactForm() {
         </FormField>
       </div>
 
-      <Button type="submit" size="lg" className="mt-5 w-full sm:w-auto">
-        <Send aria-hidden="true" /> {type === "ticket" ? "Submit ticket" : "Send message"}
+      <Button type="submit" size="lg" className="mt-6 w-full sm:w-auto">
+        {type === "ticket" ? "Submit ticket" : "Send message"}
       </Button>
     </form>
   );

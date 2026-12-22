@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Star } from "lucide-react";
-import { DepartmentIcon } from "@/components/shared/department-icon";
+import { Rating } from "@/components/shared/rating";
 import { formatFee } from "@/lib/format";
 import type { AssistantReply, DoctorSummary } from "@/types";
 
@@ -14,51 +13,42 @@ export function AssistantSuggestion({
   doctors: DoctorSummary[];
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border bg-background">
-      <p className="flex items-center gap-2.5 border-b px-4 py-3 text-sm">
-        <DepartmentIcon name={department.icon} className="size-5 shrink-0 text-primary" />
-        <span>
-          Suggested department: <strong className="font-semibold">{department.name}</strong>
-        </span>
+    <div className="pt-1">
+      <p>
+        Suggested department: <strong className="font-semibold">{department.name}</strong>
       </p>
-      <ul className="divide-y">
+      <ul className="mt-2 divide-y border-y">
         {doctors.map((doctor) => (
           <li key={doctor._id}>
             <Link
               href={`/doctors/${doctor._id}`}
-              className="flex items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted"
+              className="group flex items-center gap-3 py-3 outline-none focus-visible:bg-muted"
             >
               <Image
                 src={doctor.image}
                 alt=""
-                width={44}
-                height={44}
-                className="size-11 shrink-0 rounded-xl object-cover"
+                width={48}
+                height={48}
+                className="size-12 shrink-0 rounded-md object-cover"
               />
-              <span className="min-w-0 flex-1 text-sm">
-                <span className="block truncate font-semibold">{doctor.name}</span>
-                <span className="block truncate text-muted-foreground">
-                  {doctor.city} · {formatFee(doctor.consultationFee)}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold underline-offset-4 group-hover:underline">
+                  {doctor.name}
+                </span>
+                <span className="block truncate text-sm text-muted-foreground">
+                  {doctor.city}, {formatFee(doctor.consultationFee)}
                 </span>
               </span>
-              <span className="flex items-center gap-1 text-sm font-medium">
-                <Star className="size-4 fill-warning text-warning" aria-hidden="true" />
-                <span className="sr-only">Rating</span>
-                {doctor.avgRating.toFixed(1)}
-              </span>
-              <ChevronRight
-                className="hidden size-4 text-muted-foreground sm:block"
-                aria-hidden="true"
-              />
+              <Rating value={doctor.avgRating} className="text-sm" />
             </Link>
           </li>
         ))}
       </ul>
       <Link
         href={`/doctors?department=${department.slug}`}
-        className="flex items-center gap-1.5 border-t px-4 py-3 text-sm font-medium text-primary outline-none hover:underline focus-visible:underline"
+        className="text-link mt-3 inline-block text-sm"
       >
-        See all {department.name} doctors <ArrowRight className="size-4" aria-hidden="true" />
+        See all {department.name} doctors
       </Link>
     </div>
   );

@@ -28,11 +28,11 @@ export function DoctorRow({
   const badgeId = `badge-${doctor._id}`;
 
   return (
-    <li className="flex flex-col gap-4 p-4 sm:px-5 md:flex-row md:items-center md:gap-6">
+    <li className="surface surface-hover flex animate-enter flex-col gap-4 p-4 md:flex-row md:items-center md:gap-6">
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <Avatar className="size-11">
-          <AvatarImage src={doctor.image} alt="" />
-          <AvatarFallback>{getInitials(doctor.name)}</AvatarFallback>
+        <Avatar className="size-12 rounded-md after:rounded-md">
+          <AvatarImage src={doctor.image} alt="" className="rounded-md" />
+          <AvatarFallback className="rounded-md">{getInitials(doctor.name)}</AvatarFallback>
         </Avatar>
         <div className="min-w-0">
           <p className="font-semibold">{doctor.name}</p>
@@ -61,7 +61,7 @@ export function DoctorRow({
             </label>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline" size="lg">
+                <Button variant="outline">
                   Suspend<span className="sr-only"> {doctor.name}</span>
                 </Button>
               </AlertDialogTrigger>
@@ -90,7 +90,6 @@ export function DoctorRow({
         ) : (
           <Button
             variant="outline"
-            size="lg"
             onClick={() => onUpdate({ status: "active" }, `${doctor.name} is active again`)}
           >
             Reactivate<span className="sr-only"> {doctor.name}</span>

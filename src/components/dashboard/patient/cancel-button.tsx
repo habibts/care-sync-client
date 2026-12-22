@@ -26,7 +26,7 @@ export function CancelButton({
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline" size="lg">
+        <Button variant="outline">
           Cancel
         </Button>
       </AlertDialogTrigger>

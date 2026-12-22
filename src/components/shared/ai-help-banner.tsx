@@ -1,34 +1,35 @@
 import Link from "next/link";
-import { ArrowRight, Bot } from "lucide-react";
+import { ArrowRight, MessageCircleHeart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-/**
- * Points patients who don't know which department they need to the AI assistant.
- * Pass a second button as children if the page needs one.
- */
-export function AiHelpBanner({ children }: { children?: React.ReactNode }) {
+/** Points patients who don't know which department they need to the AI assistant. */
+export function AiHelpBanner({ className }: { className?: string }) {
   return (
-    <div className="flex flex-col items-start gap-5 rounded-2xl border bg-card p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-start gap-4">
-        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-highlight/15 text-highlight">
-          <Bot className="size-5" aria-hidden="true" />
-        </span>
-        <div>
-          <p className="font-heading text-lg font-semibold">Not sure which department you need?</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Describe your symptoms to our AI Health Assistant and get a department suggestion in
-            seconds.
-          </p>
-        </div>
+    <div
+      className={cn(
+        "group surface flex flex-col items-start gap-4 border-primary/25 bg-secondary/60 p-5 sm:flex-row sm:items-center sm:p-6",
+        className,
+      )}
+    >
+      <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-6">
+        <MessageCircleHeart className="size-6" aria-hidden="true" />
+      </span>
+      <div className="max-w-xl flex-1">
+        <p className="font-heading text-lg font-semibold">Not sure which department you need?</p>
+        <p className="text-sm text-pretty text-muted-foreground">
+          Describe your symptoms to the AI Health Assistant and it will suggest one.
+        </p>
       </div>
-      <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">
-        {children}
-        <Button size="lg" asChild>
-          <Link href="/ai-assistant">
-            Ask the AI Assistant <ArrowRight />
-          </Link>
-        </Button>
-      </div>
+      <Button size="lg" className="shrink-0 sm:ml-auto" asChild>
+        <Link href="/ai-assistant">
+          Ask the AI Assistant
+          <ArrowRight
+            className="transition-transform group-hover/button:translate-x-0.5"
+            aria-hidden="true"
+          />
+        </Link>
+      </Button>
     </div>
   );
 }

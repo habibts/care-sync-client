@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { TableToolbar } from "@/components/dashboard/admin/table-toolbar";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { DataTable } from "@/components/dashboard/data-table";
+import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { getAllPayments } from "@/data/sample-admin";
 import { formatDate, formatFee, formatTime } from "@/lib/format";
@@ -45,9 +46,7 @@ export default async function AdminPaymentsPage({
         placeholder="Search name, booking or transaction"
       />
       {payments.length === 0 ? (
-        <p className="rounded-2xl border border-dashed px-6 py-14 text-center text-muted-foreground">
-          No payments match. Try another search or status.
-        </p>
+        <EmptyState title="No payments match" description="Try another search or status." />
       ) : (
         <>
           <DataTable
@@ -64,7 +63,7 @@ export default async function AdminPaymentsPage({
                 <td className="hidden md:table-cell">
                   {payment.transactionId ? (
                     <>
-                      <p className="font-mono text-xs">{payment.transactionId}</p>
+                      <p className="wrap-anywhere tabular-nums">{payment.transactionId}</p>
                       <p className="mt-0.5 text-muted-foreground">{payment.method}</p>
                     </>
                   ) : (
@@ -77,7 +76,7 @@ export default async function AdminPaymentsPage({
                     {payment.appointmentId}, {payment.doctorName}
                   </p>
                   {payment.transactionId && (
-                    <p className="mt-0.5 font-mono text-xs text-muted-foreground md:hidden">
+                    <p className="mt-0.5 wrap-anywhere text-muted-foreground tabular-nums md:hidden">
                       {payment.transactionId}
                     </p>
                   )}

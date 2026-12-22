@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { roleLabels } from "@/lib/constants";
+import { EmptyState } from "@/components/shared/empty-state";
 import { formatDate } from "@/lib/format";
 import { matchesQuery } from "@/lib/table-query";
 import type { ManagedUser, Role } from "@/types";
@@ -67,9 +68,7 @@ export function UserTable({
 
   if (visible.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed px-6 py-14 text-center text-muted-foreground">
-        No users match. Try another name or role.
-      </p>
+      <EmptyState title="No users match" description="Try another name or role." />
     );
   }
 
@@ -102,7 +101,8 @@ export function UserTable({
                   onValueChange={(role) => setChange({ user, role: role as Role })}
                 >
                   <SelectTrigger className="w-full" aria-label={`Role of ${user.name}`}>
-                    <SelectValue />
+                    {/* Label passed in so it shows before the page finishes loading */}
+                    <SelectValue>{roleLabels[user.role]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {roles.map((role) => (

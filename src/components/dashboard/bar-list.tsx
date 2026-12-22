@@ -13,16 +13,19 @@ export function BarList({
 }) {
   return (
     <ul className="grid gap-2.5">
-      {items.map(({ label, count }) => (
+      {items.map(({ label, count }, index) => (
         <li key={label} className="flex items-center gap-3 text-sm">
           <span className={cn("shrink-0", labelClassName)}>{label}</span>
           <span
-            className="h-2 flex-1 overflow-hidden rounded-full bg-chart-1/15"
+            className="h-2.5 flex-1 overflow-hidden rounded-sm bg-chart-1/15"
             aria-hidden="true"
           >
             <span
-              className="block h-full rounded-full bg-chart-1"
-              style={{ width: `${(count / full) * 100}%` }}
+              className="block h-full origin-left animate-grow-x rounded-r-sm bg-chart-1"
+              style={{
+                width: `${(count / full) * 100}%`,
+                animationDelay: `${150 + index * 70}ms`,
+              }}
             />
           </span>
           <span className="w-9 shrink-0 text-right tabular-nums">{count}</span>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { TableToolbar } from "@/components/dashboard/admin/table-toolbar";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { DataTable } from "@/components/dashboard/data-table";
+import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { getAllAppointments } from "@/data/sample-admin";
 import { formatSlot } from "@/lib/format";
@@ -42,9 +43,7 @@ export default async function AdminAppointmentsPage({
         placeholder="Search patient, doctor or ID"
       />
       {appointments.length === 0 ? (
-        <p className="rounded-2xl border border-dashed px-6 py-14 text-center text-muted-foreground">
-          No appointments match. Try another search or status.
-        </p>
+        <EmptyState title="No appointments match" description="Try another search or status." />
       ) : (
         <DataTable
           headings={[
@@ -56,7 +55,7 @@ export default async function AdminAppointmentsPage({
         >
           {appointments.map((appointment) => (
             <tr key={appointment._id}>
-              <td className="hidden font-mono text-xs md:table-cell">{appointment._id}</td>
+              <td className="hidden tabular-nums md:table-cell">{appointment._id}</td>
               <td>
                 <p className="font-medium">{appointment.patientName}</p>
                 <p className="mt-0.5 text-muted-foreground">{appointment.doctorName}</p>

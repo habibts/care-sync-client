@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bot, SearchX } from "lucide-react";
 import { ActiveFilters } from "@/components/doctors/active-filters";
 import { DoctorFilterPanel, DoctorsToolbar } from "@/components/doctors/doctor-filters";
 import { Pagination } from "@/components/doctors/pagination";
 import { DoctorCard } from "@/components/shared/doctor-card";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { allDoctors, departments } from "@/data/sample-data";
 import { parseDoctorQuery, queryDoctors, toQueryString } from "@/lib/doctor-query";
@@ -44,48 +44,40 @@ export default async function DoctorsPage({
     query.rating,
   ].filter(Boolean).length;
 
-  return (
-    <>
-      {/* Page header */}
-      <section className="border-b bg-muted/40">
-        <div className="container-page py-12">
-          <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-            Find specialists
-          </p>
-          <h1 className="mt-3 text-3xl font-bold text-balance sm:text-4xl">
-            {department ? `${department.name} specialists` : "All specialists"}
-            {query.city && ` in ${query.city}`}
-          </h1>
-          <p className="mt-3 max-w-2xl text-muted-foreground">
-            Compare doctors by fee, rating and availability, then book a guaranteed slot in person
-            or online.
-          </p>
-        </div>
-      </section>
+  const heading = department ? `${department.name} doctors` : "Find a specialist";
 
-      <div className="container-page grid gap-8 py-10 lg:grid-cols-[17rem_1fr]">
+  return (
+    <div className="container-page pt-8 sm:pt-12">
+      <h1 className="text-3xl sm:text-4xl">
+        {heading}
+        {query.city && ` in ${query.city}`}
+      </h1>
+
+      <div className="mt-6 grid gap-x-12 sm:mt-8 lg:grid-cols-[15rem_1fr]">
         {/* Sidebar filters (desktop) */}
         <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-24 rounded-2xl border bg-card p-5 shadow-sm">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">Filters</h2>
+          <div className="sticky top-16 -mx-1 -mt-1 max-h-[calc(100dvh-4rem)] overflow-y-auto px-1 pt-1 pb-6">
+            <div className="flex h-11 items-center justify-between">
+              <h2 className="text-lg">Filters</h2>
               {activeFilterCount > 0 && (
                 <Link
                   href={`/doctors${toQueryString({ sort: query.sort })}`}
                   scroll={false}
                   replace
-                  className="text-sm font-medium text-primary hover:underline"
+                  className="text-link text-sm"
                 >
                   Reset
                 </Link>
               )}
             </div>
-            <DoctorFilterPanel query={query} departments={departmentOptions} cities={cities} />
+            <div className="mt-4">
+              <DoctorFilterPanel query={query} departments={departmentOptions} cities={cities} />
+            </div>
           </div>
         </aside>
 
         {/* Results */}
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0">
           <DoctorsToolbar
             query={query}
             departments={departmentOptions}
@@ -93,57 +85,49 @@ export default async function DoctorsPage({
             total={result.total}
             activeFilterCount={activeFilterCount}
           />
-          <ActiveFilters query={query} departmentName={department?.name} />
 
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {result.total === 0 ? (
-              "No specialists found"
-            ) : (
-              <>
-                Showing <span className="font-medium text-foreground">{result.from}</span>–
-                <span className="font-medium text-foreground">{result.to}</span> of{" "}
-                <span className="font-medium text-foreground">{result.total}</span>{" "}
-                {result.total === 1 ? "specialist" : "specialists"}
-              </>
-            )}
-          </p>
+          <div className="mt-4 mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <p className="text-sm text-muted-foreground" aria-live="polite">
+              {result.total === 0
+                ? "No doctors found"
+                : `${result.from}–${result.to} of ${result.total} ${result.total === 1 ? "doctor" : "doctors"}`}
+            </p>
+            <ActiveFilters query={query} departmentName={department?.name} />
+          </div>
 
           {result.total === 0 ? (
-            <div className="flex flex-col items-center rounded-2xl border border-dashed bg-card px-6 py-16 text-center">
-              <span className="grid size-14 place-items-center rounded-2xl bg-secondary text-primary">
-                <SearchX className="size-7" aria-hidden="true" />
-              </span>
-              <h2 className="mt-5 text-xl font-semibold">No specialists match your filters</h2>
-              <p className="mt-2 max-w-md text-sm text-muted-foreground">
-                Try removing a filter, searching a nearby city, or ask the AI Health Assistant which
-                specialist suits your symptoms.
-              </p>
-              <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-                <Button variant="outline" size="lg" asChild>
-                  <Link href="/doctors" replace>
-                    Clear all filters
-                  </Link>
-                </Button>
-                <Button size="lg" asChild>
-                  <Link href="/ai-assistant">
-                    <Bot /> Ask the AI Assistant
-                  </Link>
-                </Button>
-              </div>
-            </div>
+            <EmptyState
+              title="No doctors match these filters"
+              description="Remove a filter or try a nearby city. If you're not sure which specialist you need, the AI Health Assistant can suggest one from your symptoms."
+            >
+              <Button size="lg" asChild>
+                <Link href="/doctors" replace>
+                  Clear all filters
+                </Link>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <Link href="/ai-assistant">Ask the AI Assistant</Link>
+              </Button>
+            </EmptyState>
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
-              {result.doctors.map((doctor) => (
-                <DoctorCard key={doctor._id} doctor={doctor} />
+            <ul className="grid gap-4">
+              {result.doctors.map((doctor, index) => (
+                <li
+                  key={doctor._id}
+                  className="animate-enter"
+                  style={{ animationDelay: `${index * 60}ms` }}
+                >
+                  <DoctorCard doctor={doctor} />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
 
-          <div className="pt-4">
+          <div className="mt-6">
             <Pagination query={query} page={result.page} totalPages={result.totalPages} />
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

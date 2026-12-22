@@ -1,5 +1,5 @@
 import { TableSearch } from "@/components/dashboard/table-search";
-import { ViewPills } from "@/components/dashboard/view-pills";
+import { ViewTabs } from "@/components/dashboard/view-tabs";
 
 /** The filter links and the search box above each admin table. */
 export function TableToolbar({
@@ -18,8 +18,8 @@ export function TableToolbar({
   placeholder: string;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <ViewPills label={label} path={path} views={views} active={view} query={query} />
+    <div className="mb-5 flex flex-col-reverse gap-3 md:flex-row md:items-end md:justify-between md:gap-8 md:border-b">
+      <ViewTabs label={label} path={path} views={views} active={view} query={query} className="md:border-b-0" />
       <TableSearch path={path} placeholder={placeholder} query={query} view={view} />
     </div>
   );

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Hospital, Video } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { VisitDetail } from "@/components/dashboard/operator/visit-detail";
+import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { formatLongDay, formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -50,25 +51,22 @@ export function QueueBoard({ visits: initial, today }: { visits: PatientVisit[];
 
   if (visits.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed px-6 py-14 text-center text-muted-foreground">
-        No patients yet. New bookings will appear here.
-      </p>
+      <EmptyState title="No patients yet" description="New bookings will appear here." />
     );
   }
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
+    <div className="grid items-start gap-6 xl:grid-cols-[18rem_minmax(0,1fr)]">
       <div className={cn("grid gap-6", chosen && "hidden xl:grid")}>
         {days.map((day) => (
           <section key={day}>
-            <h2 className="text-sm font-semibold text-muted-foreground">
+            <h2 className="text-lg">
               {day === today ? "Today" : formatLongDay(`${day}T12:00:00+06:00`)}
             </h2>
-            <ul className="mt-2 divide-y overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <ul className="surface mt-2 divide-y overflow-hidden">
               {visits
                 .filter((visit) => visit.startsAt.startsWith(day))
                 .map((visit) => {
-                  const ModeIcon = visit.mode === "online" ? Video : Hospital;
                   const isShown = visit._id === shownId;
                   return (
                     <li key={visit._id}>
@@ -77,19 +75,19 @@ export function QueueBoard({ visits: initial, today }: { visits: PatientVisit[];
                         scroll={false}
                         aria-current={isShown ? "true" : undefined}
                         className={cn(
-                          "block px-4 py-3 transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted",
-                          isShown && "xl:bg-secondary/60",
+                          "block px-4 py-3 transition-colors outline-none hover:bg-muted focus-visible:bg-muted",
+                          isShown && "xl:bg-secondary xl:hover:bg-secondary",
                         )}
                       >
                         <span className="flex items-center justify-between gap-3">
-                          <span className="truncate font-medium">{visit.patient.name}</span>
+                          <span className="truncate font-semibold">{visit.patient.name}</span>
                           <StatusBadge status={visit.status} />
                         </span>
-                        <span className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                          <ModeIcon className="size-4 shrink-0" aria-hidden="true" />
-                          {formatTime(visit.startsAt)}
+                        <span className="mt-0.5 block text-sm text-muted-foreground">
+                          {formatTime(visit.startsAt)},{" "}
+                          {visit.mode === "online" ? "online" : "in person"}
                           {visit.status === "confirmed" && visit.attendance !== "waiting" && (
-                            <> · {visit.attendance === "arrived" ? "Arrived" : "Didn't come"}</>
+                            <>, {visit.attendance === "arrived" ? "arrived" : "didn't come"}</>
                           )}
                         </span>
                       </Link>
@@ -104,7 +102,7 @@ export function QueueBoard({ visits: initial, today }: { visits: PatientVisit[];
       <div className={cn("min-w-0", !chosen && "hidden xl:block")}>
         <Link
           href={path}
-          className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground xl:hidden"
+          className="mb-4 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring xl:hidden"
         >
           <ArrowLeft className="size-4" aria-hidden="true" /> All patients
         </Link>

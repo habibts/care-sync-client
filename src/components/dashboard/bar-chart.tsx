@@ -70,8 +70,11 @@ export function BarChart({ label, items }: { label: string; items: BarChartItem[
                   <span className="mb-1 text-xs font-semibold tabular-nums">{item.valueText}</span>
                 )}
                 <span
-                  className="w-6 rounded-t-[4px] bg-chart-1 transition-[filter] group-hover:brightness-110 group-focus-visible:brightness-110"
-                  style={{ height: `${(item.value / top) * 100}%` }}
+                  className="w-6 origin-bottom animate-grow-y rounded-t-[4px] bg-chart-1 transition-[filter] group-hover:brightness-110 group-focus-visible:brightness-110"
+                  style={{
+                    height: `${(item.value / top) * 100}%`,
+                    animationDelay: `${150 + index * 70}ms`,
+                  }}
                 />
               </div>
               <span className="mt-2 block text-center text-xs text-muted-foreground">
@@ -80,7 +83,7 @@ export function BarChart({ label, items }: { label: string; items: BarChartItem[
 
               <span
                 className={cn(
-                  "pointer-events-none invisible absolute bottom-full z-10 mb-1 rounded-lg border bg-popover px-3 py-2 text-xs whitespace-nowrap text-popover-foreground shadow-md group-hover:visible group-focus-visible:visible",
+                  "pointer-events-none invisible absolute bottom-full z-10 mb-1 rounded-md border bg-popover px-3 py-2 text-xs whitespace-nowrap text-popover-foreground shadow-lg shadow-black/10 group-hover:visible group-focus-visible:visible",
                   // Keep the first and last pop-ups inside the card on phones
                   index < 2 ? "left-0" : index > last - 2 ? "right-0" : "left-1/2 -translate-x-1/2",
                 )}

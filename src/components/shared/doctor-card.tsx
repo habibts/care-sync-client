@@ -1,124 +1,93 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Award,
-  BadgeCheck,
-  Building2,
-  CalendarClock,
-  Hospital,
-  MapPin,
-  Star,
-  Video,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight } from "lucide-react";
+import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
+import { Rating } from "@/components/shared/rating";
+import { VerifiedBadge } from "@/components/shared/verified-badge";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatFee, formatSlot } from "@/lib/format";
 import type { DoctorSummary } from "@/types";
 
 /**
- * Doctor summary card, reused on the home page and the All Doctors page.
- * Equal heights: the card fills its grid cell (h-full) and the footer is pushed
- * to the bottom (mt-auto); long names and clinics are clamped to fixed lines.
+ * One doctor in the list on the All Doctors page.
+ * Reads like a chamber sign: who, which degrees and where on the left;
+ * when, how much and the actions in a column on the right, so rows are easy to compare.
  */
 export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
   const profileHref = `/doctors/${doctor._id}`;
+  const visits = doctor.modes.map((mode) => (mode === "online" ? "online" : "in person"));
 
   return (
-    <article className="group flex h-full min-w-0 flex-col rounded-2xl border bg-card p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5">
-      {/* Header: photo, name, specialty, rating */}
-      <div className="flex gap-4">
+    <article className="group surface surface-hover grid gap-x-6 gap-y-5 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:p-5">
+      <div className="flex min-w-0 gap-4 sm:gap-5">
         <Image
           src={doctor.image}
           alt={`Portrait of ${doctor.name}`}
-          width={72}
-          height={72}
-          className="size-18 shrink-0 rounded-2xl object-cover"
+          width={96}
+          height={96}
+          className="size-20 shrink-0 rounded-lg object-cover sm:size-28"
         />
         <div className="min-w-0">
-          <h3 className="flex items-center gap-1.5 font-heading text-lg leading-tight font-semibold">
-            <Link href={profileHref} className="truncate hover:text-primary">
+          <p
+            style={departmentHue(doctor.department.slug)}
+            className="tint mb-1.5 inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs font-semibold"
+          >
+            <DepartmentIcon slug={doctor.department.slug} className="size-3.5" />
+            {doctor.department.name}
+          </p>
+          <h3 className="text-xl">
+            <Link
+              href={profileHref}
+              className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {doctor.name}
-            </Link>
-            {doctor.isVerifiedBadge && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <BadgeCheck
-                    className="size-4.5 shrink-0 text-primary"
-                    aria-label="Verified specialist"
-                    role="img"
-                  />
-                </TooltipTrigger>
-                <TooltipContent>Credentials verified by CareSync</TooltipContent>
-              </Tooltip>
-            )}
+            </Link>{" "}
+            {doctor.isVerifiedBadge && <VerifiedBadge />}
           </h3>
-          <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-            {doctor.specialization}
+          <p>{doctor.specialization}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {doctor.qualifications.join(", ")}. {doctor.experienceYears} years of practice.
           </p>
-          <p className="mt-1.5 flex items-center gap-1 text-sm">
-            <Star className="size-4 fill-warning text-warning" aria-hidden="true" />
-            <span className="font-semibold">{doctor.avgRating.toFixed(1)}</span>
-            <span className="text-muted-foreground">({doctor.reviewCount} reviews)</span>
+          <p className="text-sm text-muted-foreground">
+            {doctor.clinic.name}, {doctor.city}
           </p>
-        </div>
-      </div>
-
-      {/* Details */}
-      <div className="mt-4 flex flex-wrap gap-1.5">
-        <Badge variant="secondary">{doctor.department.name}</Badge>
-        {doctor.modes.includes("online") && (
-          <Badge variant="outline" className="gap-1">
-            <Video className="size-3" aria-hidden="true" /> Online
-          </Badge>
-        )}
-        {doctor.modes.includes("in-person") && (
-          <Badge variant="outline" className="gap-1">
-            <Hospital className="size-3" aria-hidden="true" /> In-person
-          </Badge>
-        )}
-      </div>
-
-      <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-        <li className="flex items-center gap-2">
-          <Building2 className="size-4 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 truncate">{doctor.clinic.name}</span>
-        </li>
-        <li className="flex items-center gap-2">
-          <MapPin className="size-4 shrink-0" aria-hidden="true" />
-          {doctor.city}
-        </li>
-        <li className="flex items-center gap-2">
-          <Award className="size-4 shrink-0" aria-hidden="true" />
-          {/* min-w-0 lets this text shrink and truncate instead of widening the card */}
-          <span className="min-w-0 truncate">
-            {doctor.experienceYears} yrs experience · {doctor.qualifications.join(", ")}
-          </span>
-        </li>
-      </ul>
-
-      {/* Footer: pushed to the bottom so every card lines up */}
-      <div className="mt-auto pt-5">
-        <div className="flex items-end justify-between gap-3 border-t pt-4">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <CalendarClock className="size-3.5" aria-hidden="true" /> Next available
-            </p>
-            <p className="mt-0.5 truncate text-sm font-medium">{formatSlot(doctor.nextAvailable)}</p>
-          </div>
-          <p className="shrink-0 text-right">
-            <span className="block font-heading text-lg font-bold">
-              {formatFee(doctor.consultationFee)}
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <Rating value={doctor.avgRating} count={doctor.reviewCount} />
+            <span className="inline-block text-muted-foreground first-letter:uppercase">
+              {visits.join(" or ")}
             </span>
-            <span className="text-xs text-muted-foreground">per visit</span>
           </p>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button variant="outline" size="lg" asChild>
-            <Link href={profileHref}>View profile</Link>
+      </div>
+
+      <div className="flex flex-col rounded-lg bg-muted p-4">
+        <dl className="flex justify-between gap-4 text-sm sm:block">
+          <div>
+            <dt className="text-muted-foreground">Next open time</dt>
+            <dd className="font-semibold">{formatSlot(doctor.nextAvailable)}</dd>
+          </div>
+          <div className="max-sm:text-right sm:mt-1">
+            <dt className="text-muted-foreground sm:sr-only">Fee</dt>
+            <dd className="font-semibold tabular-nums">
+              {formatFee(doctor.consultationFee)}
+              <span className="hidden font-normal text-muted-foreground sm:inline"> per visit</span>
+            </dd>
+          </div>
+        </dl>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-auto sm:pt-3">
+          <Button asChild>
+            <Link href={`${profileHref}#book`} aria-label={`Book ${doctor.name}`}>
+              Book
+              <ArrowRight
+                className="transition-transform group-hover/button:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
           </Button>
-          <Button size="lg" asChild>
-            <Link href={`${profileHref}#book`}>Book now</Link>
+          <Button variant="outline" asChild>
+            <Link href={profileHref} aria-label={`View the profile of ${doctor.name}`}>
+              Profile
+            </Link>
           </Button>
         </div>
       </div>

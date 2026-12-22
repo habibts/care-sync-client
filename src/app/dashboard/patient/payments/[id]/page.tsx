@@ -35,7 +35,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
     <>
       <Link
         href="/dashboard/patient/payments"
-        className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground print:hidden"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-muted-foreground outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring print:hidden"
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> Payment history
       </Link>
@@ -43,10 +43,10 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <PrintButton />
       </DashboardHeading>
 
-      <article className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8 print:border-0 print:p-0 print:shadow-none">
+      <article className="max-w-3xl surface animate-enter p-6 sm:p-10 print:max-w-none print:border-0 print:p-0">
         <div className="flex items-start justify-between gap-4 border-b pb-5">
           <div>
-            <p className="font-heading text-xl font-bold">{siteConfig.name}</p>
+            <p className="font-heading text-2xl font-bold">{siteConfig.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">{siteConfig.address}</p>
             <p className="text-sm text-muted-foreground">{siteConfig.supportEmail}</p>
           </div>
@@ -72,7 +72,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
               </th>
               <td className="py-4 text-right tabular-nums">{formatFee(payment.amount)}</td>
             </tr>
-            <tr className="border-t text-lg font-bold">
+            <tr className="border-t text-lg font-semibold">
               <th scope="row" className="pt-4">
                 Total paid
               </th>

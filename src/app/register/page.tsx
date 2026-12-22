@@ -25,11 +25,11 @@ export default async function RegisterPage({
       <GoogleButton />
       {/* key: start again with the right role if the link changes while the page is open */}
       <RegisterForm key={defaultRole} defaultRole={defaultRole} />
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-7 text-muted-foreground">
         Already have an account?{" "}
         <Link
           href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
-          className="font-medium text-primary hover:underline"
+          className="text-link"
         >
           Log in
         </Link>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Anek_Bangla, Source_Sans_3 } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { PreviewNavbar } from "@/components/layout/preview-navbar";
 import { ThemeProvider } from "@/components/providers/theme-provider";
@@ -7,10 +7,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-// Body text: Geist (clean, readable). Headings: Plus Jakarta Sans (friendly, modern).
-const bodyFont = Geist({ variable: "--font-body", subsets: ["latin"] });
-const displayFont = Plus_Jakarta_Sans({ variable: "--font-display", subsets: ["latin"] });
-const monoFont = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Body text: Source Sans 3, easy to read in long passages, forms and tables.
+// Headings: Anek Bangla, drawn for Bangla and Latin together, so ৳ matches the numbers beside it.
+const bodyFont = Source_Sans_3({ variable: "--font-body", subsets: ["latin"] });
+const displayFont = Anek_Bangla({ variable: "--font-display", subsets: ["latin", "bengali"] });
 
 export const metadata: Metadata = {
   title: {
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${bodyFont.variable} ${displayFont.variable} ${monoFont.variable}`}
+      className={`${bodyFont.variable} ${displayFont.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <ThemeProvider>
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <PreviewNavbar />
             <main className="flex-1">{children}</main>
             <Footer />
-            <Toaster richColors position="top-center" />
+            <Toaster position="top-center" />
           </TooltipProvider>
         </ThemeProvider>
       </body>

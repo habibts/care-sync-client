@@ -1,12 +1,16 @@
-import { CalendarCheck, FileText, ReceiptText } from "lucide-react";
+import { Check } from "lucide-react";
+import { Heartbeat } from "@/components/shared/heartbeat";
 
 const benefits = [
-  { icon: CalendarCheck, text: "Book times that belong only to you" },
-  { icon: FileText, text: "Find your prescriptions and visit notes" },
-  { icon: ReceiptText, text: "Download receipts for every payment" },
+  "Book times that belong only to you",
+  "Find your prescriptions and visit notes",
+  "Download receipts for every payment",
 ];
 
-/** Shared layout for Login and Register: the form on the left, a brand panel on wide screens. */
+/**
+ * Shared layout for Login and Register: the form on the left, and on wide screens
+ * a solid panel on the right that runs to the edge of the window.
+ */
 export function AuthShell({
   title,
   description,
@@ -17,29 +21,39 @@ export function AuthShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="container-page grid gap-12 py-10 sm:py-14 lg:grid-cols-[1fr_1fr] lg:items-start">
-      <div className="mx-auto w-full max-w-md">
-        <h1 className="text-3xl font-bold">{title}</h1>
-        <p className="mt-2 text-muted-foreground">{description}</p>
-        <div className="mt-7">{children}</div>
-      </div>
+    // -mb-*: the footer's usual gap would cut the panel off
+    <div className="-mb-20 overflow-hidden sm:-mb-24">
+      <div className="container-page grid lg:min-h-[calc(100dvh-8rem)] lg:grid-cols-[1.12fr_1fr]">
+        <div className="mx-auto w-full max-w-md animate-enter py-10 sm:py-16 lg:mx-0">
+          <h1 className="text-3xl sm:text-4xl">{title}</h1>
+          <p className="mt-2 text-lg text-muted-foreground">{description}</p>
+          <div className="mt-8">{children}</div>
+        </div>
 
-      <aside
-        aria-label="Why have a CareSync account"
-        className="sticky top-24 hidden min-h-120 flex-col justify-end rounded-3xl bg-brand-gradient p-10 text-primary-foreground lg:flex"
-      >
-        <p className="font-heading text-3xl leading-tight font-bold text-balance">
-          Your care, all in one place
-        </p>
-        <ul className="mt-7 space-y-4">
-          {benefits.map((benefit) => (
-            <li key={benefit.text} className="flex items-center gap-3">
-              <benefit.icon className="size-5 shrink-0" aria-hidden="true" />
-              {benefit.text}
-            </li>
-          ))}
-        </ul>
-      </aside>
+        <aside
+          aria-label="Why have a CareSync account"
+          className="relative hidden bg-board py-16 pl-16 text-board-foreground before:absolute before:inset-y-0 before:left-0 before:w-screen before:border-b before:border-board-border before:bg-board lg:block"
+        >
+          <div className="sticky top-32">
+            <p className="font-heading text-3xl font-semibold">With an account you can</p>
+            <Heartbeat className="mt-4 text-board-muted/70" />
+            <ul className="mt-5 grid gap-3">
+              {benefits.map((benefit, index) => (
+                <li
+                  key={benefit}
+                  style={{ animationDelay: `${250 + index * 120}ms` }}
+                  className="flex animate-enter items-center gap-3.5 rounded-lg border border-board-border bg-white/6 p-4 text-lg"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded-md bg-board-foreground text-board">
+                    <Check className="size-4.5" strokeWidth={2.5} aria-hidden="true" />
+                  </span>
+                  {benefit}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

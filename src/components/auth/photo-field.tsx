@@ -128,7 +128,7 @@ export function PhotoField({
           clear();
           setUsesLink(!usesLink);
         }}
-        className="mt-2 rounded-sm text-sm font-medium text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        className="text-link mt-2.5 text-sm"
       >
         {usesLink ? "Upload a photo instead" : "Use an image link instead"}
       </button>

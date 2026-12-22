@@ -64,7 +64,7 @@ export function ApplicationReview({
   return (
     <Dialog onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="lg" className="shrink-0">
+        <Button className="shrink-0 self-start">
           Review<span className="sr-only"> {application.name}</span>
         </Button>
       </DialogTrigger>
@@ -95,9 +95,9 @@ export function ApplicationReview({
             width={800}
             height={560}
             unoptimized
-            className="w-full rounded-lg border"
+            className="w-full rounded-md border"
           />
-          <span className="mt-2 inline-flex items-center gap-1.5 font-medium text-primary group-hover:underline">
+          <span className="mt-2 inline-flex items-center gap-1.5 font-medium text-primary underline decoration-primary/35 underline-offset-4 group-hover:decoration-primary">
             Open license in a new tab <ExternalLink className="size-3.5" aria-hidden="true" />
           </span>
         </a>

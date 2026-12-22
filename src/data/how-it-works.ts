@@ -1,34 +1,19 @@
 // Text for the booking guide. The home page shows the short version of the patient steps;
 // the How It Works page shows everything.
 
-import {
-  CalendarCheck,
-  CalendarPlus,
-  ClipboardList,
-  CreditCard,
-  FileCheck2,
-  type LucideIcon,
-  Search,
-  UserPlus,
-  Video,
-} from "lucide-react";
 import type { AppointmentStatus } from "@/types";
 
 export type PatientStep = {
-  icon: LucideIcon;
   title: string;
   description: string;
-  tag: string;
   details: string[];
 };
 
 export const patientSteps: PatientStep[] = [
   {
-    icon: Search,
     title: "Find the right specialist",
     description:
       "Search by department, city, fee or rating, or describe your symptoms to the AI assistant for a suggestion.",
-    tag: "AI-guided search",
     details: [
       "Browse doctors and fees without an account",
       "Check qualifications, experience and patient reviews",
@@ -36,11 +21,9 @@ export const patientSteps: PatientStep[] = [
     ],
   },
   {
-    icon: CalendarCheck,
     title: "Pick a guaranteed slot",
     description:
       "See real-time availability and lock a time that suits you. Each slot can only be booked by one patient.",
-    tag: "No double booking",
     details: [
       "Choose in-person or online, if the doctor offers both",
       "Booked times are crossed out, so you only pick open ones",
@@ -48,11 +31,9 @@ export const patientSteps: PatientStep[] = [
     ],
   },
   {
-    icon: CreditCard,
     title: "Pay securely",
     description:
       "Pay the consultation fee with bKash, Nagad, cards or net banking through SSLCommerz. Your booking is confirmed instantly.",
-    tag: "SSLCommerz secured",
     details: [
       "You see the full fee before you pay",
       "Payment details are entered on SSLCommerz, not on CareSync",
@@ -60,11 +41,9 @@ export const patientSteps: PatientStep[] = [
     ],
   },
   {
-    icon: Video,
     title: "Consult and follow up",
     description:
       "Visit the clinic or join an online consultation, then find your prescription and visit history in your dashboard.",
-    tag: "In-person or online",
     details: [
       "Online visits open from your dashboard",
       "Your doctor adds the prescription and notes after the visit",
@@ -73,24 +52,20 @@ export const patientSteps: PatientStep[] = [
   },
 ];
 
-export const doctorSteps: { icon: LucideIcon; title: string; description: string }[] = [
+export const doctorSteps: { title: string; description: string }[] = [
   {
-    icon: UserPlus,
     title: "Create a doctor account",
     description: "Register as a doctor and add your specialty, clinic and experience.",
   },
   {
-    icon: FileCheck2,
     title: "Get verified",
     description: "Submit your medical license. An admin reviews it before your profile goes live.",
   },
   {
-    icon: CalendarPlus,
     title: "Publish your slots",
     description: "Set the date, time, fee and consultation type. Overlapping slots are blocked.",
   },
   {
-    icon: ClipboardList,
     title: "See your patients",
     description: "Work through your daily queue, write prescriptions and track your earnings.",
   },

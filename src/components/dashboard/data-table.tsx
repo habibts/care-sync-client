@@ -9,22 +9,24 @@ export function DataTable({
   children: React.ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+    <div className="surface animate-enter overflow-hidden">
       <table className="w-full text-left text-sm">
-        <thead className="border-b bg-muted/50 text-muted-foreground">
+        <thead className="border-b bg-muted text-muted-foreground">
           <tr>
             {headings.map(({ label, className, srOnly }) => (
               <th
                 key={label}
                 scope="col"
-                className={cn("px-4 py-3 font-medium sm:px-5", className)}
+                className={cn("px-3 py-3 font-medium sm:px-5", className)}
               >
                 {srOnly ? <span className="sr-only">{label}</span> : label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y [&_td]:px-4 [&_td]:py-4 sm:[&_td]:px-5">{children}</tbody>
+        <tbody className="divide-y [&_td]:px-3 [&_td]:py-4 [&_td]:align-top sm:[&_td]:px-5 [&_tr]:transition-colors [&_tr]:hover:bg-muted/50">
+          {children}
+        </tbody>
       </table>
     </div>
   );

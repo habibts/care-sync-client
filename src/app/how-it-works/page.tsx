@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
+import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
+import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -17,73 +18,64 @@ export default function HowItWorksPage() {
   return (
     <>
       <PageHeader
-        eyebrow="How it works"
-        title="Book a specialist in four steps"
+        title="How CareSync works"
         description="Find a doctor, pick an open time, pay online and have your consultation. Here is what happens at each step."
       >
-        <div className="flex flex-wrap gap-3">
-          <Button size="lg" asChild>
-            <Link href="/doctors">
-              Find a specialist <ArrowRight />
-            </Link>
-          </Button>
-          <Button variant="outline" size="lg" asChild>
-            <a href="#doctors">I&apos;m a doctor</a>
-          </Button>
-        </div>
+        <Button size="lg" asChild>
+          <Link href="/doctors">Find a specialist</Link>
+        </Button>
+        <a href="#doctors" className="text-link">
+          I&apos;m a doctor
+        </a>
       </PageHeader>
 
       {/* Patient guide */}
-      <section className="py-16" aria-labelledby="patients-title">
-        <div className="container-page">
-          <SectionHeading
-            eyebrow="For patients"
-            title={<span id="patients-title">From search to prescription</span>}
-          />
-          <ol className="mt-10 divide-y rounded-2xl border bg-card shadow-sm">
-            {patientSteps.map((step, index) => (
-              <li key={step.title} className="grid gap-5 p-6 md:grid-cols-[1fr_1fr] md:gap-10 sm:p-8">
-                <div className="flex gap-5">
-                  <span className="relative grid size-13 shrink-0 place-items-center rounded-2xl bg-secondary text-primary">
-                    <step.icon className="size-6" aria-hidden="true" />
-                    <span className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full bg-brand-gradient text-xs font-bold text-primary-foreground">
-                      {index + 1}
-                    </span>
-                  </span>
-                  <div>
-                    <h3 className="text-xl font-semibold">{step.title}</h3>
-                    <p className="mt-2 leading-relaxed text-muted-foreground">{step.description}</p>
-                  </div>
-                </div>
-                <ul className="space-y-2.5 md:border-l md:pl-10">
-                  {step.details.map((detail) => (
-                    <li key={detail} className="flex gap-2.5 text-sm leading-relaxed">
-                      <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
-                      {detail}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <section className="container-page" aria-label="Booking a visit">
+        <ol className="grid gap-4 lg:gap-5">
+          {patientSteps.map((step, index) => (
+            <Reveal
+              as="li"
+              key={step.title}
+              className="group surface grid gap-x-8 gap-y-4 p-5 sm:grid-cols-[4rem_1fr] sm:p-8 lg:grid-cols-[5rem_1fr_1fr]"
+            >
+              <span
+                className="grid size-16 place-items-center rounded-xl bg-secondary font-heading text-3xl font-semibold text-secondary-foreground transition-[scale,background-color,color] duration-300 group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-foreground"
+                aria-hidden="true"
+              >
+                {index + 1}
+              </span>
+              <div>
+                <h2 className="text-2xl">{step.title}</h2>
+                <p className="mt-2 text-pretty">{step.description}</p>
+              </div>
+              <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground marker:text-primary sm:col-start-2 lg:col-start-3 lg:pt-1">
+                {step.details.map((detail) => (
+                  <li key={detail}>{detail}</li>
+                ))}
+              </ul>
+            </Reveal>
+          ))}
+        </ol>
       </section>
 
       {/* Appointment statuses */}
-      <section className="border-y bg-muted/40 py-16" aria-labelledby="status-title">
-        <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+      <section className="mt-16 bg-muted py-16 sm:mt-20 sm:py-20" aria-labelledby="status-title">
+        <div className="container-page grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.6fr]">
           <SectionHeading
-            eyebrow="Your booking"
-            title={<span id="status-title">What each status means</span>}
+            id="status-title"
+            title="What each status means"
             description="Every appointment in your dashboard shows one of these, so you always know where it stands."
           />
-          <dl className="divide-y rounded-2xl border bg-card px-6 shadow-sm">
+          <dl className="surface divide-y px-5 sm:px-6">
             {appointmentStatuses.map(({ status, meaning }) => (
-              <div key={status} className="grid gap-2 py-5 sm:grid-cols-[8rem_1fr] sm:gap-4">
+              <div
+                key={status}
+                className="grid gap-x-4 gap-y-1.5 py-4 sm:grid-cols-[8rem_1fr] sm:items-baseline"
+              >
                 <dt>
                   <StatusBadge status={status} />
                 </dt>
-                <dd className="text-sm leading-relaxed text-muted-foreground">{meaning}</dd>
+                <dd>{meaning}</dd>
               </div>
             ))}
           </dl>
@@ -91,61 +83,66 @@ export default function HowItWorksPage() {
       </section>
 
       {/* Doctor guide */}
-      <section id="doctors" className="scroll-mt-16 py-16" aria-labelledby="doctors-title">
-        <div className="container-page">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <section
+        id="doctors"
+        className="container-page scroll-mt-16 py-16 sm:py-24"
+        aria-labelledby="doctors-title"
+      >
+        <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_2fr]">
+          <div>
             <SectionHeading
-              eyebrow="For doctors"
-              title={<span id="doctors-title">Run your practice on CareSync</span>}
+              id="doctors-title"
+              title="If you're a doctor"
+              description="Set your own times and fees. Patients book and pay before the visit."
             />
-            <Button size="lg" className="shrink-0 self-start sm:self-auto" asChild>
-              <Link href="/register?role=operator">
-                Join as a doctor <ArrowRight />
-              </Link>
+            <Button size="lg" className="mt-6" asChild>
+              <Link href="/register?role=operator">Join as a doctor</Link>
             </Button>
           </div>
-          <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-4 sm:grid-cols-2">
             {doctorSteps.map((step, index) => (
-              <li key={step.title} className="border-t-2 border-primary/30 pt-5">
-                <step.icon className="size-6 text-primary" aria-hidden="true" />
-                <h3 className="mt-4 font-semibold">
-                  {index + 1}. {step.title}
+              <Reveal
+                as="li"
+                key={step.title}
+                delay={(index % 2) * 90}
+                className="surface p-5 sm:p-6"
+              >
+                <h3 className="text-xl">
+                  <span className="text-primary">{index + 1}.</span> {step.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {step.description}
-                </p>
-              </li>
+                <p className="mt-1.5 text-pretty text-muted-foreground">{step.description}</p>
+              </Reveal>
             ))}
           </ol>
         </div>
       </section>
 
       {/* FAQ: native <details>, so it works with a keyboard and without JavaScript */}
-      <section id="faq" className="scroll-mt-16 border-t pt-16" aria-labelledby="faq-title">
-        <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.4fr]">
-          <div>
-            <SectionHeading eyebrow="FAQ" title={<span id="faq-title">Common questions</span>} />
-            <p className="mt-4 text-muted-foreground">
-              Can&apos;t find your answer?{" "}
-              <Link href="/contact" className="font-medium text-primary hover:underline">
-                Contact support
-              </Link>
-            </p>
-          </div>
-          <div className="divide-y rounded-2xl border bg-card px-6 shadow-sm">
+      <section id="faq" className="container-page scroll-mt-20" aria-labelledby="faq-title">
+        <div className="max-w-3xl">
+          <h2 id="faq-title" className="text-2xl sm:text-3xl">
+            Common questions
+          </h2>
+          <div className="mt-6 grid gap-3">
             {faqs.map((faq) => (
-              <details key={faq.question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-5 font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+              <details key={faq.question} className="group surface px-5 transition-colors open:border-primary/40 hover:border-primary/40">
+                <summary className="flex cursor-pointer list-none items-baseline justify-between gap-6 rounded-sm py-4 font-semibold outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                   {faq.question}
-                  <ChevronDown
-                    className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                  <Plus
+                    className="size-4.5 shrink-0 translate-y-0.5 text-muted-foreground transition-transform group-open:rotate-45"
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
+                <p className="pr-10 pb-5 text-pretty text-muted-foreground">{faq.answer}</p>
               </details>
             ))}
           </div>
+          <p className="mt-6">
+            Can&apos;t find your answer?{" "}
+            <Link href="/contact" className="text-link">
+              Contact support
+            </Link>
+          </p>
         </div>
       </section>
     </>

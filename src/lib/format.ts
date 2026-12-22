@@ -11,9 +11,9 @@ export function getInitials(name: string) {
     .toUpperCase();
 }
 
-/** 1500 -> "৳1,500" (Bangladeshi taka) */
+/** 1500 -> "৳ 1,500" (Bangladeshi taka). \u202f is a narrow space that never breaks the line. */
 export function formatFee(amount: number) {
-  return `৳${amount.toLocaleString("en-US")}`;
+  return `৳\u202f${amount.toLocaleString("en-US")}`;
 }
 
 /**
@@ -21,19 +21,7 @@ export function formatFee(amount: number) {
  * so the server and the browser render exactly the same text.
  */
 export function formatSlot(iso: string) {
-  const date = new Date(iso);
-  const day = date.toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "Asia/Dhaka",
-  });
-  const time = date.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Asia/Dhaka",
-  });
-  return `${day} · ${time}`;
+  return `${formatShortDay(iso)} · ${formatTime(iso)}`;
 }
 
 /** ISO date-time -> "18 Dec 2026", always in Bangladesh time. */
@@ -51,6 +39,16 @@ export function formatTime(iso: string) {
   return new Date(iso).toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
+    timeZone: "Asia/Dhaka",
+  });
+}
+
+/** ISO date-time -> "Fri, 18 Dec", always in Bangladesh time. */
+export function formatShortDay(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
     timeZone: "Asia/Dhaka",
   });
 }

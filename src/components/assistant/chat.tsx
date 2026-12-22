@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Bot, Phone, RotateCcw, Siren } from "lucide-react";
+import { ArrowUp } from "lucide-react";
 import { toast } from "sonner";
 import { AssistantSuggestion } from "@/components/assistant/assistant-suggestion";
 import { Button } from "@/components/ui/button";
@@ -73,40 +73,37 @@ export function Chat() {
   return (
     <section
       aria-label="Chat with the AI Health Assistant"
-      className="flex h-[min(44rem,calc(100dvh-7rem))] min-h-112 min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm"
+      className="flex h-[min(44rem,calc(100dvh-7rem))] min-h-112 min-w-0 flex-col overflow-hidden surface shadow-lift"
     >
-      <header className="flex items-center gap-3 border-b px-4 py-3 sm:px-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-highlight/15 text-highlight">
-          <Bot className="size-5" aria-hidden="true" />
-        </span>
+      <header className="flex min-h-16 items-center gap-3 border-b px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
-          <p className="truncate font-heading font-semibold">CareSync Assistant</p>
+          <p className="truncate font-heading text-lg leading-tight font-semibold">CareSync Assistant</p>
           {/* TODO (AI step): remove this line once Gemini is connected */}
           <p className="truncate text-xs text-muted-foreground">Preview: sample replies</p>
         </div>
         {messages.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={startNewChat} aria-label="New chat">
-            <RotateCcw aria-hidden="true" /> <span className="hidden sm:inline">New chat</span>
+          <Button variant="outline" size="sm" onClick={startNewChat}>
+            New chat
           </Button>
         )}
       </header>
 
-      <div ref={listRef} className="relative flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
+      <div ref={listRef} className="relative flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
         {messages.length === 0 && (
           <div className="flex min-h-full flex-col justify-end">
-            <p className="font-heading text-xl font-semibold text-balance">
+            <p className="font-heading text-2xl font-semibold text-balance">
               What&apos;s bothering you today?
             </p>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-1 text-muted-foreground">
               Describe it in your own words, or start with one of these.
             </p>
-            <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
               {suggestedQuestions.map((question) => (
                 <li key={question}>
                   <button
                     type="button"
                     onClick={() => send(question)}
-                    className="h-full w-full rounded-xl border bg-background px-4 py-3 text-left text-sm transition-colors outline-none hover:border-primary/40 hover:bg-secondary/50 focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="h-full w-full rounded-lg border bg-secondary/50 px-4 py-3 text-left font-medium text-secondary-foreground transition-[translate,border-color,box-shadow] duration-300 outline-none hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {question}
                   </button>
@@ -123,7 +120,7 @@ export function Chat() {
               <p
                 key={index}
                 data-role="user"
-                className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-primary-foreground"
+                className="ml-auto w-fit max-w-[85%] rounded-lg rounded-br-none bg-primary px-4 py-2.5 wrap-anywhere whitespace-pre-wrap text-primary-foreground"
               >
                 <span className="sr-only">You: </span>
                 {message.text}
@@ -133,13 +130,13 @@ export function Chat() {
             ),
           )}
           {isThinking && (
-            <p className="flex w-fit items-center gap-1.5 rounded-2xl rounded-bl-md bg-muted px-4 py-3.5">
+            <p className="flex w-fit items-center gap-1.5 rounded-lg rounded-bl-none bg-muted px-4 py-3.5">
               <span className="sr-only">The assistant is writing a reply</span>
               {[0, 150, 300].map((delay) => (
                 <span
                   key={delay}
                   aria-hidden="true"
-                  className="size-2 rounded-full bg-muted-foreground/60 motion-safe:animate-bounce"
+                  className="size-1.5 rounded-full bg-muted-foreground motion-safe:animate-bounce"
                   style={{ animationDelay: `${delay}ms` }}
                 />
               ))}
@@ -153,7 +150,7 @@ export function Chat() {
           event.preventDefault();
           send(input);
         }}
-        className="border-t p-3 sm:p-4"
+        className="border-t p-3 sm:px-6 sm:py-4"
       >
         <div className="flex items-end gap-2">
           <Textarea
@@ -172,7 +169,7 @@ export function Chat() {
             maxLength={MESSAGE_LIMIT}
             placeholder="Describe your symptoms"
             aria-label="Your message"
-            className="max-h-32 min-h-11 resize-none py-2.5"
+            className="max-h-32 min-h-11 resize-none py-2.5 md:text-base"
           />
           <Button
             type="submit"
@@ -184,7 +181,7 @@ export function Chat() {
             <ArrowUp aria-hidden="true" />
           </Button>
         </div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground">
           Guidance only, not a diagnosis. It doesn&apos;t replace a doctor.
         </p>
       </form>
@@ -195,15 +192,11 @@ export function Chat() {
 function AssistantMessage({ reply }: { reply: AssistantReply }) {
   if (reply.isEmergency) {
     return (
-      <div className="rounded-2xl rounded-bl-md border border-destructive/40 bg-destructive/5 p-4 sm:max-w-[85%]">
-        <p className="flex items-center gap-2 font-semibold text-destructive">
-          <Siren className="size-5" aria-hidden="true" /> Get help now
-        </p>
-        <p className="mt-2 text-sm leading-relaxed">{reply.text}</p>
+      <div className="rounded-lg rounded-bl-none bg-destructive/8 p-4 sm:max-w-[85%] sm:p-5">
+        <p className="font-heading text-xl font-semibold text-destructive">Get help now</p>
+        <p className="mt-1.5">{reply.text}</p>
         <Button variant="destructive" size="lg" className="mt-4 w-full sm:w-auto" asChild>
-          <a href={`tel:${siteConfig.emergencyPhone}`}>
-            <Phone aria-hidden="true" /> Call {siteConfig.emergencyPhone}
-          </a>
+          <a href={`tel:${siteConfig.emergencyPhone}`}>Call {siteConfig.emergencyPhone}</a>
         </Button>
       </div>
     );
@@ -211,7 +204,7 @@ function AssistantMessage({ reply }: { reply: AssistantReply }) {
 
   return (
     <div className="space-y-3 sm:max-w-[85%]">
-      <div className="space-y-2.5 rounded-2xl rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed">
+      <div className="space-y-2.5 rounded-lg rounded-bl-none bg-muted px-4 py-3">
         <p>
           <span className="sr-only">Assistant: </span>
           {reply.text}

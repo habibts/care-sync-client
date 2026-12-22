@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { House, RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/constants";
 
@@ -24,37 +23,32 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <section className="container-page flex flex-col items-center py-20 text-center sm:py-28">
-      <span className="grid size-16 place-items-center rounded-2xl bg-destructive/10 text-destructive">
-        <TriangleAlert className="size-8" aria-hidden="true" />
-      </span>
-      <h1 className="mt-6 text-3xl font-bold text-balance sm:text-4xl">Something went wrong</h1>
-      <p className="mt-4 max-w-lg leading-relaxed text-pretty text-muted-foreground">
-        We couldn&apos;t load this page right now. This is usually temporary. Please try again in a
+    <section className="container-page pt-12 sm:pt-20">
+      <h1 className="max-w-xl text-4xl sm:text-5xl">This page didn&apos;t load</h1>
+      <p className="mt-5 max-w-lg text-lg text-pretty text-muted-foreground">
+        Something went wrong on our side. It&apos;s usually temporary, so please try again in a
         moment.
       </p>
 
-      <div className="mt-8 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+      <div className="mt-8 flex flex-wrap gap-2">
         <Button size="lg" onClick={reset}>
-          <RotateCcw /> Try again
+          Try again
         </Button>
         <Button variant="outline" size="lg" asChild>
-          <Link href="/">
-            <House /> Back to home
-          </Link>
+          <Link href="/">Back to home</Link>
         </Button>
       </div>
 
-      <p className="mt-10 text-sm text-muted-foreground">
+      <p className="mt-12 max-w-lg border-t pt-5 text-sm text-muted-foreground">
         Still not working? Contact support at{" "}
-        <a href={`mailto:${siteConfig.supportEmail}`} className="font-medium text-primary hover:underline">
+        <a href={`mailto:${siteConfig.supportEmail}`} className="text-link">
           {siteConfig.supportEmail}
         </a>
         {error.digest && (
           <>
             {" "}
             and share this reference code:{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+            <code className="rounded bg-muted px-1.5 py-0.5 text-xs text-foreground">
               {error.digest}
             </code>
           </>

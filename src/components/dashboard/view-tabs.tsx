@@ -1,13 +1,15 @@
 import Link from "next/link";
+import { tabActiveClass, tabClass } from "@/components/shared/tab-styles";
 import { cn } from "@/lib/utils";
 
 /** Filter links. The choice lives in the URL (?view=...), so Back and refresh keep it. */
-export function ViewPills({
+export function ViewTabs({
   label,
   path,
   views,
   active,
   query,
+  className,
 }: {
   label: string;
   path: string;
@@ -15,9 +17,10 @@ export function ViewPills({
   active: string;
   /** The current search text, kept when switching views. */
   query?: string;
+  className?: string;
 }) {
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-2">
+    <nav aria-label={label} className={cn("flex gap-x-6 overflow-x-auto overflow-y-hidden border-b", className)}>
       {views.map((view) => (
         <Link
           key={view.value}
@@ -25,15 +28,12 @@ export function ViewPills({
           replace
           scroll={false}
           aria-current={view.value === active ? "true" : undefined}
-          className={cn(
-            "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
-            view.value === active
-              ? "border-primary bg-primary text-primary-foreground"
-              : "bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
-          )}
+          className={cn(tabClass, view.value === active && tabActiveClass)}
         >
           {view.label}
-          {view.count !== undefined && <span className="tabular-nums"> ({view.count})</span>}
+          {view.count !== undefined && (
+            <span className="font-normal text-muted-foreground tabular-nums"> {view.count}</span>
+          )}
         </Link>
       ))}
     </nav>

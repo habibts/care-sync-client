@@ -12,9 +12,9 @@ export const metadata: Metadata = {
 // and load the signed-in person instead of the sample.
 export default function ProfilePage() {
   return (
-    <div className="container-page py-10 sm:py-14">
-      <h1 className="text-3xl font-bold sm:text-4xl">My profile</h1>
-      <p className="mt-2 mb-8 text-muted-foreground">
+    <div className="container-page pt-8 sm:pt-12">
+      <h1 className="text-3xl sm:text-4xl">My profile</h1>
+      <p className="mt-2 mb-10 text-muted-foreground">
         Keep your details up to date so clinics can reach you.
       </p>
       <ProfileForm profile={sampleProfile} />

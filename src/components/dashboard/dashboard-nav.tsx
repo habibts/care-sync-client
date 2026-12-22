@@ -22,8 +22,8 @@ export function DashboardNav({ links }: { links: DashboardLink[] }) {
   }, [pathname]);
 
   return (
-    <nav ref={navRef} aria-label="Dashboard" className="relative -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-      <ul className="flex gap-1 lg:flex-col">
+    <nav ref={navRef} aria-label="Dashboard" className="relative overflow-x-auto overflow-y-hidden border-b max-lg:-mx-4 max-lg:px-4 max-lg:sm:-mx-6 max-lg:sm:px-6 lg:border-b-0">
+      <ul className="flex gap-x-6 lg:flex-col lg:gap-0.5">
         {links.map((link) => {
           const isActive =
             link.href === overview ? pathname === overview : pathname.startsWith(link.href);
@@ -33,10 +33,11 @@ export function DashboardNav({ links }: { links: DashboardLink[] }) {
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors [&_svg]:size-4.5",
+                  // A row of tabs on phones, a menu with icons on wide screens
+                  "-mb-px flex items-center gap-2.5 border-b-2 border-transparent py-3 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:mb-0 lg:rounded-md lg:border-b-0 lg:px-3 lg:py-2 lg:font-medium [&_svg]:hidden [&_svg]:transition-transform hover:[&_svg]:scale-115 lg:[&_svg]:block lg:[&_svg]:size-4.5",
                   isActive
-                    ? "bg-secondary text-secondary-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    ? "border-primary text-foreground lg:bg-primary lg:text-primary-foreground lg:shadow-card lg:font-semibold"
+                    : "text-muted-foreground hover:text-foreground lg:hover:bg-muted",
                 )}
               >
                 {link.icon} {link.label}

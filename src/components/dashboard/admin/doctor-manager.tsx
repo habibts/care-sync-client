@@ -4,7 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ApplicationReview } from "@/components/dashboard/admin/application-review";
 import { DoctorRow } from "@/components/dashboard/admin/doctor-row";
-import { ViewPills } from "@/components/dashboard/view-pills";
+import { ViewTabs } from "@/components/dashboard/view-tabs";
+import { EmptyState } from "@/components/shared/empty-state";
 import { formatDate } from "@/lib/format";
 import type { DoctorApplication, ManagedDoctor } from "@/types";
 
@@ -62,7 +63,7 @@ export function DoctorManager({
 
   return (
     <>
-      <ViewPills
+      <ViewTabs
         label="Filter doctors"
         path="/dashboard/admin/doctors"
         views={views.map(({ value, label }) => ({
@@ -77,20 +78,18 @@ export function DoctorManager({
       />
 
       {isEmpty ? (
-        <p className="mt-6 rounded-2xl border border-dashed px-6 py-14 text-center text-muted-foreground">
-          {active.empty}
-        </p>
+        <EmptyState title={active.empty} className="mt-5" />
       ) : (
-        <ul className="mt-6 divide-y rounded-2xl border bg-card shadow-sm">
+        <ul className="mt-5 grid gap-3">
           {active.value === "applications"
             ? applications.map((application) => (
                 <li
                   key={application._id}
-                  className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:px-5"
+                  className="surface surface-hover flex animate-enter flex-col gap-x-8 gap-y-3 p-4 sm:flex-row sm:p-5 sm:items-center"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold">{application.name}</p>
-                    <p className="mt-0.5 text-sm text-muted-foreground">
+                    <p className="font-heading text-lg font-semibold">{application.name}</p>
+                    <p className="text-sm">
                       {application.specialization}, {application.clinicName}, {application.city}
                     </p>
                     <p className="mt-0.5 text-sm text-muted-foreground">
