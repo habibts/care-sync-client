@@ -1,20 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { ChoiceCards } from "@/components/shared/choice-cards";
 import { FormField } from "@/components/shared/form-field";
+import { OptionSelect } from "@/components/shared/option-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormFields } from "@/hooks/use-form-fields";
+import { postPublic } from "@/lib/public-api";
 import { isEmail } from "@/lib/validation";
 
 type FormType = "message" | "ticket";
@@ -64,18 +58,55 @@ function validate(fields: Fields, type: FormType): Errors {
  */
 export function ContactForm() {
   const [type, setType] = useState<FormType>("message");
-  const { fields, setField, showErrors, clearErrors, bind, controlProps, fieldProps } =
+  const [isSending, startSending] = useTransition();
+  const [problem, setProblem] = useState<string>(); // what the server said
+  const [sent, setSent] = useState<{ type: FormType; reference: string }>();
+  const sentRef = useRef<HTMLHeadingElement>(null);
+  const { fields, setField, showErrors, clearErrors, reset, bind, controlProps, fieldProps } =
     useFormFields("contact", emptyForm);
+
+  // The form is gone after sending, so screen readers continue at the confirmation
+  useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    setProblem(undefined);
     if (!showErrors(validate(fields, type))) return;
 
-    // TODO (server step): POST /api/contact or /api/tickets, then show a confirmation
-    // and clear the form. Until then we say so instead of pretending it was sent.
-    toast.info("Your details look good, but messages can't be sent yet.", {
-      description: "Sending will work once the CareSync server is connected.",
+    startSending(async () => {
+      const { category, appointmentId, ...common } = fields;
+      const result = await postPublic<{ reference: string }>("/contact", {
+        type,
+        ...common,
+        email: common.email.trim(),
+        ...(type === "ticket" && { category, appointmentId: appointmentId.trim() || undefined }),
+      });
+      if (!result.ok) return setProblem(result.message);
+      reset();
+      setSent({ type, reference: result.data.reference });
     });
+  }
+
+  if (sent) {
+    return (
+      <div className="animate-enter">
+        <h2 ref={sentRef} tabIndex={-1} className="text-2xl outline-none">
+          {sent.type === "ticket" ? "Your ticket is open" : "Your message is sent"}
+        </h2>
+        <p className="mt-3">
+          Your reference number is{" "}
+          <strong className="font-semibold tabular-nums">{sent.reference}</strong>.
+        </p>
+        <p className="mt-1 text-muted-foreground">
+          Keep it, and mention it if you call or write to us about this again.
+        </p>
+        <Button variant="outline" size="lg" className="mt-6" onClick={() => setSent(undefined)}>
+          Send another
+        </Button>
+      </div>
+    );
   }
 
   return (
@@ -97,42 +128,31 @@ export function ContactForm() {
         onChange={(value) => {
           setType(value);
           clearErrors();
+          setProblem(undefined);
         }}
         className="mt-5"
       />
 
       <div className="mt-6 grid gap-5 sm:grid-cols-2">
         <FormField {...fieldProps("name")} label="Name">
-          <Input {...bind("name")} autoComplete="name" className="h-11" />
+          <Input {...bind("name")} maxLength={80} autoComplete="name" className="h-11" />
         </FormField>
         <FormField {...fieldProps("email")} label="Email">
-          <Input {...bind("email")} type="email" autoComplete="email" className="h-11" />
+          <Input {...bind("email")} type="email" maxLength={120} autoComplete="email" className="h-11" />
         </FormField>
 
         {type === "ticket" && (
           <>
             <FormField {...fieldProps("category")} label="Category">
-              <Select
+              <OptionSelect
+                {...controlProps("category")}
+                options={ticketCategories}
                 value={fields.category}
-                onValueChange={(value) => setField("category", value)}
-              >
-                <SelectTrigger
-                  {...controlProps("category")}
-                  className="h-11! w-full"
-                >
-                  <SelectValue placeholder="Choose a category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {ticketCategories.map((category) => (
-                    <SelectItem key={category.value} value={category.value}>
-                      {category.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                onChange={(value) => setField("category", value)}
+              />
             </FormField>
             <FormField {...fieldProps("appointmentId")} label="Appointment ID" optional>
-              <Input {...bind("appointmentId")} autoComplete="off" className="h-11" />
+              <Input {...bind("appointmentId")} maxLength={40} autoComplete="off" className="h-11" />
             </FormField>
           </>
         )}
@@ -148,8 +168,13 @@ export function ContactForm() {
         </FormField>
       </div>
 
-      <Button type="submit" size="lg" className="mt-6 w-full sm:w-auto">
-        {type === "ticket" ? "Submit ticket" : "Send message"}
+      {problem && (
+        <p role="alert" className="mt-6 text-sm text-destructive">
+          {problem}
+        </p>
+      )}
+      <Button type="submit" size="lg" disabled={isSending} className="mt-6 w-full sm:w-auto">
+        {isSending ? "Sending…" : type === "ticket" ? "Submit ticket" : "Send message"}
       </Button>
     </form>
   );
