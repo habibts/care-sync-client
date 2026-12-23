@@ -29,16 +29,18 @@ To try a payment, use Stripe's test card `4242 4242 4242 4242` with any future d
 
 **Patients**
 - Book an open time, which stays reserved for one hour until it's paid
-- Pay online with Stripe and see every receipt
+- Pay online with Stripe and download every receipt as a PDF
+- Join online visits with a video call link
 - Cancel an unpaid visit, read prescriptions and review a finished visit
 
 **Doctors**
 - Apply with a medical license and wait for approval
-- Add open times, see patients, write prescriptions and follow earnings
+- Add open times and video call links, see patients, write prescriptions and follow earnings
 - Edit the public profile
 
 **Admins**
 - Approve, refuse or suspend doctors
+- Add, edit and remove departments
 - See all appointments, payments and totals, and change a person's role
 
 ## Built with

@@ -34,6 +34,9 @@ export interface Department {
   cities: string[];
 }
 
+/** What an admin fills in for a department */
+export type DepartmentValues = Pick<Department, "name" | "description" | "commonConditions">;
+
 export type ConsultationMode = "in-person" | "online";
 
 export interface DoctorSummary {

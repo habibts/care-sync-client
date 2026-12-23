@@ -26,7 +26,8 @@ export function DepartmentMosaic({
       aria-label="Choose a specialty"
       className="grid grid-cols-3 gap-2 sm:max-w-lg sm:gap-3 lg:w-104 lg:grid-cols-2"
     >
-      {departments.map(({ slug, name }, index) => {
+      {/* The pattern is made for six. The search next to it has every department. */}
+      {departments.slice(0, 6).map(({ slug, name }, index) => {
         const doctor = doctors.find((d) => d.department.slug === slug);
         const isSelected = selected === slug;
         // Two rows on phones, three on wide screens. Every other row starts with the

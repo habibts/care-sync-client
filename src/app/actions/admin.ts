@@ -4,7 +4,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { DOCTOR_TOTALS, requestAsUser, toResult } from "@/lib/api";
-import type { ActionResult, DoctorApplication, ManagedDoctor, Role } from "@/types";
+import type { ActionResult, DepartmentValues, DoctorApplication, ManagedDoctor, Role } from "@/types";
 
 /** Shows the change in the admin pages, and in the doctor numbers on the public ones */
 function refresh() {
@@ -44,6 +44,23 @@ export async function updateDoctor(
 export async function changeRole(userId: string, role: Role): Promise<ActionResult> {
   const result = await toResult(
     requestAsUser(`/admin/users/${encodeURIComponent(userId)}/role`, "PATCH", { role }),
+  );
+  refresh();
+  return result;
+}
+
+/** Changes the department with this id, or adds a new one when there is no id */
+export async function saveDepartment(values: DepartmentValues, id?: string): Promise<ActionResult> {
+  const path = id ? `/admin/departments/${encodeURIComponent(id)}` : "/admin/departments";
+  const result = await toResult(requestAsUser(path, id ? "PATCH" : "POST", values));
+  refresh();
+  return result;
+}
+
+/** The API refuses to remove a department that still has doctors */
+export async function removeDepartment(id: string): Promise<ActionResult> {
+  const result = await toResult(
+    requestAsUser(`/admin/departments/${encodeURIComponent(id)}`, "DELETE"),
   );
   refresh();
   return result;
