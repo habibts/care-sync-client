@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
 import { getMyPayment } from "@/lib/api";
 import { siteConfig } from "@/lib/constants";
 import { bookingNumber, formatDate, formatFee, formatSlot } from "@/lib/format";
@@ -40,7 +41,12 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
         <ArrowLeft className="size-4" aria-hidden="true" /> Payment history
       </Link>
       <DashboardHeading title={`Receipt ${bookingNumber(appointment._id)}`}>
-        <PrintButton />
+        <Button size="lg" asChild>
+          <a href={`/api/receipts/${payment._id}`} download>
+            <Download aria-hidden="true" /> Download PDF
+          </a>
+        </Button>
+        <PrintButton label="Print" variant="outline" />
       </DashboardHeading>
 
       <article className="max-w-3xl surface animate-enter p-6 sm:p-10 print:max-w-none print:border-0 print:p-0">

@@ -123,9 +123,9 @@ export async function uploadAsUser<T>(path: string, file: File) {
 }
 
 /** A private file for the logged-in person, or null if they can't open it */
-export async function openDocument(id: string) {
+export async function openPrivateFile(path: string) {
   try {
-    const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(id)}`, {
+    const response = await fetch(`${API_URL}/api${path}`, {
       headers: { Authorization: `Bearer ${await getToken()}` },
       cache: "no-store",
       signal: AbortSignal.timeout(FILE_WAIT),
