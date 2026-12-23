@@ -74,22 +74,8 @@ export interface DoctorProfile extends DoctorSummary {
   expertise: string[];
 }
 
-/** One bookable time. isBooked = already taken by another patient. */
-export interface TimeSlot {
-  _id: string;
-  start: string; // ISO date-time
-  label: string; // e.g. "4:30 PM" (Bangladesh time)
-  isBooked: boolean;
-}
-
-/** All slots for one day, with labels already formatted. */
-export interface SlotDay {
-  date: string; // YYYY-MM-DD
-  weekday: string; // "Fri"
-  day: string; // "18"
-  month: string; // "Dec"
-  slots: TimeSlot[];
-}
+/** What a button or form gets back from the server */
+export type ActionResult = { ok: true } | { ok: false; message: string };
 
 export interface DoctorReview {
   _id: string;
@@ -137,8 +123,10 @@ export interface Appointment {
   doctor: DoctorSummary;
   startsAt: string; // ISO date-time
   mode: ConsultationMode;
+  fee: number; // in BDT, as it was when they booked
   status: AppointmentStatus;
   reason: string;
+  payBefore?: string; // ISO date-time; an unpaid visit is cancelled after this
   prescription?: Prescription;
 }
 

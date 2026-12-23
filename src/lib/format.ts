@@ -11,6 +11,9 @@ export function getInitials(name: string) {
     .toUpperCase();
 }
 
+/** The number people see for a booking, e.g. "CS-9BF9C51E". It's the end of the long ID. */
+export const bookingNumber = (id: string) => `CS-${id.slice(-8).toUpperCase()}`;
+
 /** 1500 -> "৳ 1,500" (Bangladeshi taka). \u202f is a narrow space that never breaks the line. */
 export function formatFee(amount: number) {
   return `৳\u202f${amount.toLocaleString("en-US")}`;

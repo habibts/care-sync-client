@@ -8,6 +8,16 @@ export const MAX_SLOT_MINUTES = 120;
 
 type SlotTimes = Pick<DoctorSlot, "_id" | "startsAt" | "endsAt">;
 
+/** Puts slots under their day in Bangladesh, in the order they come in. */
+export function groupByDay(slots: DoctorSlot[]) {
+  const days = new Map<string, DoctorSlot[]>();
+  for (const slot of slots) {
+    const date = new Date(slot.startsAt).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+    days.set(date, [...(days.get(date) ?? []), slot]);
+  }
+  return [...days].map(([date, daySlots]) => ({ date, slots: daySlots }));
+}
+
 /** Turns form values into an ISO date-time in Bangladesh time. */
 export const toIso = (date: string, time: string) => `${date}T${time}:00+06:00`;
 

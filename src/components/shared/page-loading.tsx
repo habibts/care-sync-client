@@ -4,9 +4,9 @@ import { Skeleton } from "@/components/ui/skeleton";
  * Shown while a page loads its data. Placeholder shapes follow the usual page: a heading,
  * then a ruled list, so the layout doesn't jump when the real content arrives.
  *
- * Use it in a loading.tsx only for pages whose own address doesn't change. On pages with
- * filters or page numbers in the address (like /doctors?page=2), Next.js 15.5 sometimes
- * never shows the new results if there is a loading.tsx above them.
+ * Use it in a loading.tsx only for pages that stay as they are. If a page has filters in its
+ * address (/doctors?page=2) or refreshes its data after a click (booking on /doctors/[id]),
+ * Next.js 15.5 sometimes never shows the new data if there is a loading.tsx above it.
  */
 export function PageLoading() {
   return (

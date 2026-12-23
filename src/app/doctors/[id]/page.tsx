@@ -6,8 +6,8 @@ import { BookingPanel } from "@/components/doctors/booking-panel";
 import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
 import { Rating, Stars } from "@/components/shared/rating";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
-import { getDoctorReviews, getSlotDays } from "@/data/sample-doctor-profile";
-import { getDoctor } from "@/lib/api";
+import { getDoctorReviews } from "@/data/sample-doctor-profile";
+import { getDoctor, getDoctorSlots } from "@/lib/api";
 import { formatDate, formatFee } from "@/lib/format";
 import { qualificationFullName } from "@/lib/qualifications";
 
@@ -26,7 +26,7 @@ export default async function DoctorDetailsPage({ params }: Props) {
   const doctor = await getDoctor((await params).id);
   if (!doctor) notFound(); // shows the 404 page
 
-  const slotDays = getSlotDays(doctor);
+  const slots = await getDoctorSlots(doctor._id);
   const reviews = getDoctorReviews(doctor);
 
   const facts = [
@@ -117,7 +117,7 @@ export default async function DoctorDetailsPage({ params }: Props) {
         {/* Booking panel: right column on desktop, right after the header on mobile */}
         <aside
           id="book"
-          className="scroll-mt-20 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className="min-w-0 scroll-mt-20 lg:col-start-2 lg:row-span-2 lg:row-start-1"
           aria-label="Book an appointment"
         >
           <div className="lg:sticky lg:top-22">
@@ -126,7 +126,7 @@ export default async function DoctorDetailsPage({ params }: Props) {
               doctorName={doctor.name}
               fee={doctor.consultationFee}
               modes={doctor.modes}
-              days={slotDays}
+              slots={slots}
             />
           </div>
         </aside>

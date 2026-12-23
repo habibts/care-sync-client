@@ -1,5 +1,5 @@
-// Temporary data for the patient dashboard. Everything here is fictional.
-// Future: GET /api/appointments/me and GET /api/payments/me
+// Temporary data for the payment pages and the admin dashboard. Everything here is fictional.
+// Future: GET /api/payments/me
 // Dates are counted from today, so "upcoming" appointments always stay in the future.
 
 import { fromToday } from "@/data/from-today";
@@ -14,7 +14,7 @@ function doctor(id: string) {
 
 /** The patient's appointments: upcoming ones first (soonest on top), then past ones (newest on top). */
 export function getMyAppointments(): Appointment[] {
-  return [
+  const appointments: Omit<Appointment, "fee">[] = [
     {
       _id: "CS-1048",
       doctor: doctor("65d000000000000000000005"),
@@ -78,6 +78,7 @@ export function getMyAppointments(): Appointment[] {
       },
     },
   ];
+  return appointments.map((a) => ({ ...a, fee: a.doctor.consultationFee }));
 }
 
 export function getMyPayments(): Payment[] {
