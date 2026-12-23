@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProfileForm } from "@/components/profile/profile-form";
+import { getMyAccount } from "@/lib/api";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -9,17 +10,15 @@ export const metadata: Metadata = {
 };
 
 export default async function ProfilePage() {
-  const user = await requireUser();
-  // TODO (profile step): load these from GET /api/users/me
-  const details = { phone: "", dateOfBirth: "", gender: "", city: "", bio: "" };
+  await requireUser();
 
   return (
     <div className="container-page pt-8 sm:pt-12">
       <h1 className="text-3xl sm:text-4xl">My profile</h1>
       <p className="mt-2 mb-10 text-muted-foreground">
-        Keep your details up to date so clinics can reach you.
+        Keep your details up to date so clinics can reach you. Only your name is required.
       </p>
-      <ProfileForm profile={{ ...user, ...details }} />
+      <ProfileForm profile={await getMyAccount()} />
     </div>
   );
 }

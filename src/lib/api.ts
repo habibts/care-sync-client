@@ -28,6 +28,8 @@ import type {
   PatientVisit,
   Payment,
   PaymentStatus,
+  SessionUser,
+  UserProfile,
 } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
@@ -186,6 +188,20 @@ export const getDoctorReviews = async (id: string) =>
 /** The newest good reviews of any doctor */
 export const getFeaturedReviews = async () =>
   (await get<FeaturedReview[]>("/reviews/featured", FIVE_MINUTES)).data;
+
+/** The logged-in person's account. Details they haven't filled in are "". */
+export async function getMyAccount(): Promise<UserProfile> {
+  type Answer = SessionUser & Record<"phone" | "dateOfBirth" | "gender" | "city" | "bio", string | null>;
+  const { phone, dateOfBirth, gender, city, bio, ...user } = (await requestAsUser<Answer>("/users/me")).data;
+  return {
+    ...user,
+    phone: phone ?? "",
+    dateOfBirth: dateOfBirth ?? "",
+    gender: gender ?? "",
+    city: city ?? "",
+    bio: bio ?? "",
+  };
+}
 
 /* The logged-in patient's own data */
 

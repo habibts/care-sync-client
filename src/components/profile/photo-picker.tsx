@@ -32,7 +32,7 @@ export function PhotoPicker({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 lg:block">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-4 lg:block">
       <Avatar className="size-28">
         {photoUrl && <AvatarImage src={photoUrl} alt="Your profile photo" />}
         <AvatarFallback className="bg-secondary text-3xl font-semibold text-secondary-foreground">
@@ -71,7 +71,7 @@ export function PhotoPicker({
           </Button>
         )}
       </div>
-      <p id="photo-help" className="mt-2.5 w-full text-xs text-muted-foreground">
+      <p id="photo-help" className="w-full lg:mt-2.5 text-xs text-muted-foreground">
         JPG, PNG or WebP, up to {PHOTO_MAX_MB} MB
       </p>
       {error && (

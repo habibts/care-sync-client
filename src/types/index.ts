@@ -10,14 +10,17 @@ export interface SessionUser {
   role: Role;
 }
 
-/** Everything a person can see and edit on the My Profile page. */
-export interface UserProfile extends SessionUser {
+/** What a person can change on the My Profile page. Empty when they haven't filled it in. */
+export interface AccountDetails {
+  name: string;
   phone: string;
   dateOfBirth: string; // "YYYY-MM-DD"
   gender: string;
   city: string;
   bio: string;
 }
+
+export type UserProfile = SessionUser & AccountDetails;
 
 export interface Department {
   _id: string;
