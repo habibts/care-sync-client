@@ -25,6 +25,11 @@ export function isHttpsUrl(value: string) {
   }
 }
 
+/** "MBBS, MD" -> ["MBBS", "MD"], without empty or repeated ones */
+export const splitList = (value: string) => [
+  ...new Set(value.split(/[,\n]/).map((item) => item.trim()).filter(Boolean)),
+];
+
 /**
  * Where to go after login. Only paths inside CareSync are allowed, so a link like
  * /login?redirect=https://fake-site.com can't send people to another website.

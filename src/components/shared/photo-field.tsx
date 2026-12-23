@@ -10,10 +10,12 @@ import { checkPhoto, PHOTO_MAX_MB, PHOTO_TYPES } from "@/lib/files";
 import { getInitials } from "@/lib/format";
 import { isHttpsUrl } from "@/lib/validation";
 
-/** Optional profile photo: upload a file, or paste a link to an image. */
+/** Profile photo: upload a file, or paste a link to an image. */
 export function PhotoField({
   name,
   file,
+  current,
+  isRequired = false,
   onFileChange,
   inputProps,
   linkError,
@@ -21,6 +23,9 @@ export function PhotoField({
 }: {
   name: string;
   file?: File;
+  /** The photo that is used while no new one is chosen */
+  current?: string | null;
+  isRequired?: boolean;
   onFileChange: (file?: File) => void;
   /** From useFormFields: bind("image") */
   inputProps: React.ComponentProps<typeof Input> & { id: string; value: string };
@@ -31,6 +36,7 @@ export function PhotoField({
   const [usesLink, setUsesLink] = useState(false);
   const [fileError, setFileError] = useState<string>();
   const [preview, setPreview] = useState("");
+  const shown = preview || current;
 
   // Free the memory of an uploaded photo's preview once it's replaced.
   useEffect(() => {
@@ -63,12 +69,12 @@ export function PhotoField({
       <FormField
         id={inputProps.id}
         label={usesLink ? "Profile image URL" : "Profile photo"}
-        error={usesLink ? linkError : fileError}
-        optional
+        error={(usesLink ? undefined : fileError) ?? linkError}
+        optional={!isRequired}
       >
         <div className="flex items-center gap-3">
           <Avatar className="size-11">
-            {preview && <AvatarImage src={preview} alt="Your profile photo" />}
+            {shown && <AvatarImage src={shown} alt="Your profile photo" />}
             <AvatarFallback>
               {name.trim() ? getInitials(name) : <UserRound className="size-5" />}
             </AvatarFallback>
@@ -103,11 +109,11 @@ export function PhotoField({
                 type="button"
                 variant="outline"
                 size="lg"
-                aria-label={file ? "Change photo" : "Upload photo"}
-                aria-describedby={fileError ? `${inputProps.id}-error` : undefined}
+                aria-label={file || current ? "Change photo" : "Upload photo"}
+                aria-describedby={fileError || linkError ? `${inputProps.id}-error` : undefined}
                 onClick={() => inputRef.current?.click()}
               >
-                <ImageUp aria-hidden="true" /> {file ? "Change photo" : "Upload photo"}
+                <ImageUp aria-hidden="true" /> {file || current ? "Change photo" : "Upload photo"}
               </Button>
               {file ? (
                 <Button type="button" variant="ghost" size="lg" onClick={clear}>

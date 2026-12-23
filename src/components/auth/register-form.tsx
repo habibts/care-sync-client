@@ -4,15 +4,17 @@ import { useState } from "react";
 import { Check, Circle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { saveLicense, savePhoto } from "@/app/actions/uploads";
 import { PasswordInput } from "@/components/auth/password-input";
-import { PhotoField } from "@/components/auth/photo-field";
 import { ChoiceCards } from "@/components/shared/choice-cards";
 import { DocumentPicker } from "@/components/shared/document-picker";
 import { FormField } from "@/components/shared/form-field";
+import { PhotoField } from "@/components/shared/photo-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormFields } from "@/hooks/use-form-fields";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { settle } from "@/lib/settle";
 import { cn } from "@/lib/utils";
 import { isEmail, isHttpsUrl, isStrongPassword, passwordRules } from "@/lib/validation";
 import type { Role } from "@/types";
@@ -34,6 +36,7 @@ export function RegisterForm({
   redirect: string;
 }) {
   const router = useRouter();
+  const { refetch } = authClient.useSession();
   const [isPending, setIsPending] = useState(false);
   const [role, setRole] = useState<SignUpRole>(defaultRole);
   const [photo, setPhoto] = useState<File>();
@@ -76,13 +79,15 @@ export function RegisterForm({
       return;
     }
 
-    // TODO (upload step): send the photo and license files to our server, which stores them
-    // and saves only their links with the account.
-    const files = [photo && "photo", role === "operator" && license && "license"].filter(Boolean);
+    // The account exists now, so a file that fails only gets a message. It can be added again later.
+    const failed: string[] = [];
+    if (role === "operator" && license && !(await settle(saveLicense(license))).ok) failed.push("license");
+    if (photo && !(await settle(savePhoto(photo))).ok) failed.push("photo");
+    if (photo) await refetch(); // shows the photo in the menu at the top
     toast.success("Your account is ready", {
       description:
-        files.length > 0
-          ? `Your ${files.join(" and ")} couldn't be saved yet, because file uploads aren't connected.`
+        failed.length > 0
+          ? `Your ${failed.join(" and ")} couldn't be saved. You can add ${failed.length > 1 ? "them" : "it"} later.`
           : undefined,
     });
     router.replace(redirect);

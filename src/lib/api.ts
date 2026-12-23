@@ -9,6 +9,7 @@ import { toApiParams, type DoctorQuery } from "@/lib/doctor-query";
 import type {
   ActionResult,
   Appointment,
+  Attachment,
   Clinic,
   Department,
   DoctorNumbers,
@@ -214,6 +215,10 @@ export async function confirmPayment(sessionId: string) {
 export const getMyDoctorProfile = cache(
   async () => (await requestAsUser<MyDoctorProfile | null>("/doctor-profile")).data,
 );
+
+/** The medical license they have sent, or null */
+export const getMyLicense = async () =>
+  (await requestAsUser<Attachment | null>("/doctor-profile/license")).data;
 
 /**
  * For the doctor's pages: null means they aren't approved (yet). The layout then says why,

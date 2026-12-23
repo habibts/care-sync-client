@@ -80,6 +80,7 @@ export type ActionResult<T = unknown> = { ok: true; data: T } | { ok: false; mes
 /** The logged-in doctor's own profile */
 export interface MyDoctorProfile extends DoctorProfile {
   status: "pending" | "active" | "rejected" | "suspended";
+  licenseNumber?: string;
   rejectReason?: string;
 }
 

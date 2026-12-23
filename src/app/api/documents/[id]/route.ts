@@ -5,7 +5,16 @@ import { openDocument } from "@/lib/api";
  * The API only sends it to the people the file belongs to.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const file = await openDocument((await params).id);
+  const { id } = await params;
+  let file: Response | null;
+  try {
+    file = await openDocument(id);
+  } catch (error) {
+    console.error(error);
+    return new Response("This file is taking too long to load. Please try again in a moment.", {
+      status: 504,
+    });
+  }
   if (!file) return new Response("File not found. You may need to log in first.", { status: 404 });
 
   const headers = new Headers({

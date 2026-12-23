@@ -7,24 +7,32 @@ import { checkDocument, DOCUMENT_MAX_MB, DOCUMENT_TYPES } from "@/lib/files";
 
 /** A button for choosing one PDF, JPG or PNG. */
 export function DocumentPicker({
+  id,
   label,
   file,
   onChange,
+  isRequired = false,
+  error,
 }: {
+  id?: string;
   label: string;
   file?: File;
   onChange: (file?: File) => void;
+  isRequired?: boolean;
+  /** What the form found, e.g. that the file is missing */
+  error?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [error, setError] = useState<string>();
+  const [fileError, setFileError] = useState<string>();
+  const problem = fileError ?? error;
 
   function handleFile(event: React.ChangeEvent<HTMLInputElement>) {
     const chosen = event.target.files?.[0];
     event.target.value = ""; // so the same file can be chosen again
     if (!chosen) return;
-    const problem = checkDocument(chosen);
-    setError(problem);
-    if (!problem) onChange(chosen);
+    const found = checkDocument(chosen);
+    setFileError(found);
+    if (!found) onChange(chosen);
   }
 
   return (
@@ -39,7 +47,13 @@ export function DocumentPicker({
         tabIndex={-1}
       />
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}>
+        <Button
+          id={id}
+          type="button"
+          variant="outline"
+          aria-describedby={id && problem ? `${id}-error` : undefined}
+          onClick={() => inputRef.current?.click()}
+        >
           <Paperclip aria-hidden="true" /> {file ? "Change file" : label}
         </Button>
         {file ? (
@@ -57,13 +71,13 @@ export function DocumentPicker({
           </span>
         ) : (
           <span className="text-sm text-muted-foreground">
-            PDF, JPG or PNG, up to {DOCUMENT_MAX_MB} MB (optional)
+            PDF, JPG or PNG, up to {DOCUMENT_MAX_MB} MB{!isRequired && " (optional)"}
           </span>
         )}
       </div>
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-destructive">
-          {error}
+      {problem && (
+        <p id={id && `${id}-error`} role="alert" className="mt-2 text-sm text-destructive">
+          {problem}
         </p>
       )}
     </div>

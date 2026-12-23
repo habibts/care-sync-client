@@ -21,12 +21,12 @@ const links = [
 
 // Only for doctors. Until an admin has approved them, they see where their application stands.
 export default async function OperatorLayout({ children }: { children: React.ReactNode }) {
-  await requireUser("operator");
+  const user = await requireUser("operator");
   const profile = await getMyDoctorProfile();
   const isApproved = profile?.status === "active";
   return (
     <DashboardShell title="Doctor dashboard" links={isApproved ? links : links.slice(0, 1)}>
-      {isApproved ? children : <ProfileStatus profile={profile} />}
+      {isApproved ? children : <ProfileStatus profile={profile} user={user} />}
     </DashboardShell>
   );
 }

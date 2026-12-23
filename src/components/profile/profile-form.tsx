@@ -4,19 +4,13 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PhotoPicker } from "@/components/profile/photo-picker";
 import { FormField } from "@/components/shared/form-field";
+import { OptionSelect } from "@/components/shared/option-select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormFields } from "@/hooks/use-form-fields";
-import { roleLabels } from "@/lib/constants";
+import { cityOptions, roleLabels } from "@/lib/constants";
 import { isMobileNumber } from "@/lib/validation";
 import type { UserProfile } from "@/types";
 
@@ -25,17 +19,6 @@ const genders = [
   { value: "male", label: "Male" },
   { value: "other", label: "Other" },
 ];
-
-const cities = [
-  "Barishal",
-  "Chattogram",
-  "Dhaka",
-  "Khulna",
-  "Mymensingh",
-  "Rajshahi",
-  "Rangpur",
-  "Sylhet",
-].map((city) => ({ value: city, label: city }));
 
 const BIO_LIMIT = 300;
 
@@ -155,7 +138,7 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
           <FormField {...fieldProps("city")} label="City">
             <OptionSelect
               {...controlProps("city")}
-              options={cities}
+              options={cityOptions}
               value={fields.city}
               onChange={(value) => setField("city", value)}
             />
@@ -201,34 +184,5 @@ export function ProfileForm({ profile }: { profile: UserProfile }) {
         </div>
       </div>
     </form>
-  );
-}
-
-function OptionSelect({
-  options,
-  value,
-  onChange,
-  ...triggerProps
-}: {
-  options: { value: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
-} & Omit<React.ComponentProps<typeof SelectTrigger>, "value" | "onChange">) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger {...triggerProps} className="h-11! w-full">
-        {/* The label is passed in so it's visible before JavaScript loads */}
-        <SelectValue placeholder="Choose one">
-          {options.find((option) => option.value === value)?.label}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
   );
 }

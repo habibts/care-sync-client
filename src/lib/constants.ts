@@ -49,6 +49,18 @@ export const socialLinks = [
 /** How each role is shown to people */
 export const roleLabels = { patient: "Patient", operator: "Doctor", admin: "Admin" } as const;
 
+/** For choosing a city in a form */
+export const cityOptions = [
+  "Barishal",
+  "Chattogram",
+  "Dhaka",
+  "Khulna",
+  "Mymensingh",
+  "Rajshahi",
+  "Rangpur",
+  "Sylhet",
+].map((city) => ({ value: city, label: city }));
+
 /** Dashboard home for each role, used by the navbar dropdown and redirects */
 export const dashboardRoutes = {
   patient: "/dashboard/patient",
