@@ -4,7 +4,7 @@
 // Doctors, clinics and patients here are fictional.
 
 import { fromToday } from "@/data/from-today";
-import type { Department, DoctorSummary, Testimonial, TrustMetric } from "@/types";
+import type { Department, DoctorSummary, TrustMetric } from "@/types";
 
 // The public pages read doctors and departments from the API. These copies are only for the
 // dashboards and the AI assistant until they are connected too. The doctors have the same
@@ -304,50 +304,6 @@ export const allDoctors: DoctorSummary[] = [
     isVerifiedBadge: true,
     modes: ["in-person"],
     nextAvailable: fromToday(5, "16:00"),
-  },
-];
-
-// Future: GET /api/reviews/featured
-export const testimonials: Testimonial[] = [
-  {
-    _id: "rev-1",
-    patientName: "Ayesha Siddiqua",
-    location: "Mirpur, Dhaka",
-    rating: 5,
-    comment:
-      "My father's chest pain started late at night. The AI assistant pointed us to cardiology, and we had an online consultation with Dr. Farhana within the hour. The ECG advice and follow-up plan were very clear.",
-    doctorName: "Dr. Farhana Rahman",
-    department: "Cardiology",
-  },
-  {
-    _id: "rev-2",
-    patientName: "Rakib Hasan",
-    location: "Agrabad, Chattogram",
-    rating: 5,
-    comment:
-      "Booking a pediatrician used to mean hours of phone calls. Here I picked a 10 AM slot, paid by card, and the confirmation came instantly. No waiting room chaos.",
-    doctorName: "Dr. Nusrat Jahan",
-    department: "Pediatrics",
-  },
-  {
-    _id: "rev-3",
-    patientName: "Shirin Akter",
-    location: "Zindabazar, Sylhet",
-    rating: 4,
-    comment:
-      "I manage diabetes and thyroid together, so I need regular reviews. The digital prescriptions are saved in my dashboard, which makes pharmacy visits and follow-ups much easier.",
-    doctorName: "Dr. Mahmudul Hasan",
-    department: "General Medicine",
-  },
-  {
-    _id: "rev-4",
-    patientName: "Tahmid Chowdhury",
-    location: "Uttara, Dhaka",
-    rating: 5,
-    comment:
-      "After a football injury I couldn't put weight on my knee. I found an orthopedic surgeon with transparent fees and reviews, and the slot I booked was honored to the minute.",
-    doctorName: "Dr. Imran Hossain",
-    department: "Orthopedics",
   },
 ];
 

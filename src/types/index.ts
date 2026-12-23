@@ -51,12 +51,13 @@ export interface DoctorSummary {
   nextAvailable: string | null; // ISO date-time of the next open slot, null when there is none
 }
 
-export interface Testimonial {
+/** A review on the homepage */
+export interface FeaturedReview {
   _id: string;
-  patientName: string;
-  location: string;
+  patientName: string; // "Sadia I."
   rating: number;
   comment: string;
+  doctorId: string;
   doctorName: string;
   department: string;
 }
@@ -85,7 +86,7 @@ export interface MyDoctorProfile extends DoctorProfile {
 
 export interface DoctorReview {
   _id: string;
-  patientName: string;
+  patientName: string; // "Sadia I."
   rating: number;
   comment: string;
   date: string; // ISO date-time

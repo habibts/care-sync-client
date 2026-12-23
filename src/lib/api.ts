@@ -21,6 +21,7 @@ import type {
   DoctorReview,
   DoctorSlot,
   DoctorSummary,
+  FeaturedReview,
   ManagedDoctor,
   ManagedUser,
   MyDoctorProfile,
@@ -181,6 +182,10 @@ export const getDoctorSlots = async (id: string) =>
 /** The newest reviews patients wrote on CareSync */
 export const getDoctorReviews = async (id: string) =>
   (await get<DoctorReview[]>(`/doctors/${encodeURIComponent(id)}/reviews`)).data;
+
+/** The newest good reviews of any doctor */
+export const getFeaturedReviews = async () =>
+  (await get<FeaturedReview[]>("/reviews/featured", FIVE_MINUTES)).data;
 
 /* The logged-in patient's own data */
 
