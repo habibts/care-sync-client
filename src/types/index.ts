@@ -211,16 +211,16 @@ export interface DoctorNumbers {
 export interface DoctorApplication {
   _id: string;
   name: string;
-  email: string;
-  phone: string;
+  email: string | null;
+  phone: string | null;
   specialization: string;
   department: string;
   qualifications: string[];
   experienceYears: number;
   clinicName: string;
   city: string;
-  licenseNumber: string;
-  licenseUrl: string;
+  licenseNumber: string | null;
+  license: (Attachment & { type: string }) | null; // e.g. "application/pdf"
   submittedAt: string; // ISO date-time
 }
 

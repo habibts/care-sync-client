@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DoctorManager } from "@/components/dashboard/admin/doctor-manager";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
-import { getApplications, getManagedDoctors } from "@/data/sample-admin";
+import { getApplications, getManagedDoctors } from "@/lib/api";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Manage Doctors" };
@@ -12,7 +12,11 @@ export default async function AdminDoctorsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireUser("admin");
-  const { view } = await searchParams;
+  const [{ view }, applications, doctors] = await Promise.all([
+    searchParams,
+    getApplications(),
+    getManagedDoctors(),
+  ]);
 
   return (
     <>
@@ -21,8 +25,8 @@ export default async function AdminDoctorsPage({
         description="Check licenses, manage verified badges and suspend accounts."
       />
       <DoctorManager
-        applications={getApplications()}
-        doctors={getManagedDoctors()}
+        applications={applications}
+        doctors={doctors}
         view={typeof view === "string" ? view : undefined}
       />
     </>

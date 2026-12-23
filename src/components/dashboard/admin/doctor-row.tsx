@@ -1,5 +1,8 @@
 "use client";
 
+import { useOptimistic, useTransition } from "react";
+import { toast } from "sonner";
+import { updateDoctor } from "@/app/actions/admin";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,17 +18,23 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { getInitials } from "@/lib/format";
+import { settle } from "@/lib/settle";
 import type { ManagedDoctor } from "@/types";
 
 /** One doctor with the verified badge switch and the suspend or reactivate button. */
-export function DoctorRow({
-  doctor,
-  onUpdate,
-}: {
-  doctor: ManagedDoctor;
-  onUpdate: (changes: Partial<ManagedDoctor>, message: string) => void;
-}) {
+export function DoctorRow({ doctor }: { doctor: ManagedDoctor }) {
+  const [isSaving, startSaving] = useTransition();
+  // The switch moves at once, and goes back by itself if saving fails
+  const [hasBadge, setHasBadge] = useOptimistic(doctor.isVerifiedBadge);
   const badgeId = `badge-${doctor._id}`;
+
+  const update = (change: Parameters<typeof updateDoctor>[1], message: string) =>
+    startSaving(async () => {
+      if (change.isVerifiedBadge !== undefined) setHasBadge(change.isVerifiedBadge);
+      const result = await settle(updateDoctor(doctor._id, change));
+      if (result.ok) toast.success(message);
+      else toast.error(`${doctor.name} wasn't changed`, { description: result.message });
+    });
 
   return (
     <li className="surface surface-hover flex animate-enter flex-col gap-4 p-4 md:flex-row md:items-center md:gap-6">
@@ -48,9 +57,10 @@ export function DoctorRow({
             <label htmlFor={badgeId} className="flex items-center gap-2.5 text-sm">
               <Switch
                 id={badgeId}
-                checked={doctor.isVerifiedBadge}
+                checked={hasBadge}
+                disabled={isSaving}
                 onCheckedChange={(isOn) =>
-                  onUpdate(
+                  update(
                     { isVerifiedBadge: isOn },
                     isOn ? `Badge added for ${doctor.name}` : `Badge removed for ${doctor.name}`,
                   )
@@ -61,7 +71,7 @@ export function DoctorRow({
             </label>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="outline">
+                <Button variant="outline" disabled={isSaving}>
                   Suspend<span className="sr-only"> {doctor.name}</span>
                 </Button>
               </AlertDialogTrigger>
@@ -78,7 +88,7 @@ export function DoctorRow({
                   <AlertDialogAction
                     variant="destructive"
                     onClick={() =>
-                      onUpdate({ status: "suspended" }, `${doctor.name} is suspended`)
+                      update({ status: "suspended" }, `${doctor.name} is suspended`)
                     }
                   >
                     Suspend doctor
@@ -90,7 +100,8 @@ export function DoctorRow({
         ) : (
           <Button
             variant="outline"
-            onClick={() => onUpdate({ status: "active" }, `${doctor.name} is active again`)}
+            disabled={isSaving}
+            onClick={() => update({ status: "active" }, `${doctor.name} is active again`)}
           >
             Reactivate<span className="sr-only"> {doctor.name}</span>
           </Button>

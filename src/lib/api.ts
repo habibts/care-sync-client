@@ -15,11 +15,13 @@ import type {
   Attachment,
   Clinic,
   Department,
+  DoctorApplication,
   DoctorNumbers,
   DoctorProfile,
   DoctorReview,
   DoctorSlot,
   DoctorSummary,
+  ManagedDoctor,
   ManagedUser,
   MyDoctorProfile,
   PatientVisit,
@@ -250,6 +252,14 @@ export const getMyNumbers = async () =>
 
 export const getAdminOverview = async () =>
   (await requestAsUser<AdminOverview>("/admin/overview")).data;
+
+/** Doctors who wait for approval, newest first */
+export const getApplications = async () =>
+  (await requestAsUser<DoctorApplication[]>("/admin/applications")).data;
+
+/** Every approved doctor by name, suspended ones too */
+export const getManagedDoctors = async () =>
+  (await requestAsUser<ManagedDoctor[]>("/admin/doctors")).data;
 
 /** One page of an admin table, newest first. The API searches in the whole list. */
 async function getAdminTable<T, M = unknown>(

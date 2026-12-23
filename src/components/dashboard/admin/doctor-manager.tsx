@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import { toast } from "sonner";
 import { ApplicationReview } from "@/components/dashboard/admin/application-review";
 import { DoctorRow } from "@/components/dashboard/admin/doctor-row";
 import { ViewTabs } from "@/components/dashboard/view-tabs";
@@ -9,57 +7,25 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { formatDate } from "@/lib/format";
 import type { DoctorApplication, ManagedDoctor } from "@/types";
 
-const PREVIEW_NOTE = "This is a preview, so it resets when you refresh the page.";
-
 const views = [
   { value: "applications", label: "Applications", empty: "No applications are waiting." },
   { value: "active", label: "Active", empty: "No doctors are listed yet." },
   { value: "suspended", label: "Suspended", empty: "No doctors are suspended." },
 ];
 
+/** The new lists come back together with the answer to each change. */
 export function DoctorManager({
-  applications: initialApplications,
-  doctors: initialDoctors,
+  applications,
+  doctors,
   view,
 }: {
   applications: DoctorApplication[];
   doctors: ManagedDoctor[];
   view?: string;
 }) {
-  const [applications, setApplications] = useState(initialApplications);
-  const [doctors, setDoctors] = useState(initialDoctors);
   const active = views.find((v) => v.value === view) ?? views[0];
   const visible = doctors.filter((doctor) => doctor.status === active.value);
   const isEmpty = active.value === "applications" ? !applications.length : !visible.length;
-
-  function decide(application: DoctorApplication, rejectReason?: string) {
-    // TODO (admin step): PATCH /api/admin/applications/:id with approve, or reject and the reason.
-    // The server emails the doctor and saves which admin decided.
-    setApplications((current) => current.filter((a) => a._id !== application._id));
-    if (rejectReason) {
-      toast.success(`${application.name} was rejected`, { description: PREVIEW_NOTE });
-      return;
-    }
-    setDoctors((current) => [
-      {
-        _id: application._id,
-        name: application.name,
-        specialization: application.specialization,
-        clinicName: application.clinicName,
-        city: application.city,
-        isVerifiedBadge: true,
-        status: "active",
-      },
-      ...current,
-    ]);
-    toast.success(`${application.name} is approved`, { description: PREVIEW_NOTE });
-  }
-
-  function update(doctor: ManagedDoctor, changes: Partial<ManagedDoctor>, message: string) {
-    // TODO (admin step): PATCH /api/admin/doctors/:id
-    setDoctors((current) => current.map((d) => (d._id === doctor._id ? { ...d, ...changes } : d)));
-    toast.success(message, { description: PREVIEW_NOTE });
-  }
 
   return (
     <>
@@ -96,19 +62,10 @@ export function DoctorManager({
                       Applied {formatDate(application.submittedAt)}
                     </p>
                   </div>
-                  <ApplicationReview
-                    application={application}
-                    onDecide={(rejectReason) => decide(application, rejectReason)}
-                  />
+                  <ApplicationReview application={application} />
                 </li>
               ))
-            : visible.map((doctor) => (
-                <DoctorRow
-                  key={doctor._id}
-                  doctor={doctor}
-                  onUpdate={(changes, message) => update(doctor, changes, message)}
-                />
-              ))}
+            : visible.map((doctor) => <DoctorRow key={doctor._id} doctor={doctor} />)}
         </ul>
       )}
     </>
