@@ -5,21 +5,15 @@
 
 import { revalidatePath } from "next/cache";
 import { requestAsUser, toResult } from "@/lib/api";
-import type { ActionResult, ConsultationMode } from "@/types";
+import type { PracticeValues } from "@/lib/practice";
+import type { ActionResult } from "@/types";
 
-export interface ApplicationValues {
+export interface ApplicationValues extends PracticeValues {
   specialization: string;
   department: string; // slug
   qualifications: string[];
   experienceYears: number;
   licenseNumber: string;
-  clinicName: string;
-  city: string;
-  consultationFee: number; // in BDT
-  modes: ConsultationMode[];
-  bio: string;
-  languages: string[];
-  expertise: string[];
   /** A link to a photo. Without it, the photo of the account is used. */
   image?: string;
 }

@@ -38,7 +38,7 @@ export function useFormFields<T extends Record<string, string>>(prefix: string, 
   /** Everything a text input or textarea needs. */
   const bind = (name: Name) => ({
     ...controlProps(name),
-    name,
+    name: name as string, // so a form with more fields fits where fewer are needed
     value: fields[name],
     onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setField(name, event.target.value),

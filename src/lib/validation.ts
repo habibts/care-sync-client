@@ -25,10 +25,13 @@ export function isHttpsUrl(value: string) {
   }
 }
 
-/** "MBBS, MD" -> ["MBBS", "MD"], without empty or repeated ones */
-export const splitList = (value: string) => [
-  ...new Set(value.split(/[,\n]/).map((item) => item.trim()).filter(Boolean)),
-];
+/** "MBBS, MD, mbbs" -> ["MBBS", "MD"], without empty or repeated ones */
+export function splitList(value: string) {
+  const items = value.split(/[,\n]/).map((item) => item.trim()).filter(Boolean);
+  const first = (item: string) =>
+    items.findIndex((other) => other.toLowerCase() === item.toLowerCase());
+  return items.filter((item, index) => first(item) === index);
+}
 
 /**
  * Where to go after login. Only paths inside CareSync are allowed, so a link like

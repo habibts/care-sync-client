@@ -4,31 +4,25 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { sendApplication } from "@/app/actions/doctor-application";
 import { saveLicense, savePhoto } from "@/app/actions/uploads";
-import { ChoiceCards } from "@/components/shared/choice-cards";
 import { DocumentPicker } from "@/components/shared/document-picker";
 import { FormField } from "@/components/shared/form-field";
 import { OptionSelect } from "@/components/shared/option-select";
 import { PhotoField } from "@/components/shared/photo-field";
+import { AboutFields, VisitFields } from "@/components/shared/practice-fields";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { useFormFields } from "@/hooks/use-form-fields";
 import { authClient } from "@/lib/auth-client";
-import { cityOptions } from "@/lib/constants";
+import {
+  checkList,
+  findPracticeErrors,
+  isWholeNumber,
+  toPracticeFields,
+  toPracticeValues,
+} from "@/lib/practice";
 import { settle } from "@/lib/settle";
 import { isHttpsUrl, splitList } from "@/lib/validation";
-import type { Attachment, ConsultationMode, MyDoctorProfile } from "@/types";
-
-// The API has the same limits
-const BIO_LIMIT = 1000;
-const LIST_LIMITS = { qualifications: 10, languages: 8, expertise: 12 };
-
-type VisitChoice = ConsultationMode | "both";
-const visitChoices: { value: VisitChoice; label: string }[] = [
-  { value: "both", label: "Both" },
-  { value: "in-person", label: "In person" },
-  { value: "online", label: "Online" },
-];
+import type { Attachment, MyDoctorProfile } from "@/types";
 
 /** What an admin needs to know before patients can book a doctor. Filled in when `profile` exists. */
 export function ApplicationForm({
@@ -46,61 +40,36 @@ export function ApplicationForm({
   const { refetch } = authClient.useSession();
   const [isSending, startSending] = useTransition();
   const [problem, setProblem] = useState<string>(); // what the server said
-  const [visits, setVisits] = useState<VisitChoice>(
-    profile?.modes.length === 1 ? profile.modes[0] : "both",
-  );
   const [licenseFile, setLicenseFile] = useState<File>();
   const [photo, setPhoto] = useState<File>();
   const currentPhoto = profile?.image ?? accountPhoto;
 
-  const { fields, setField, showErrors, bind, controlProps, fieldProps } = useFormFields(
-    "application",
-    {
-      specialization: profile?.specialization ?? "",
-      department: profile?.department.slug ?? "",
-      qualifications: profile?.qualifications.join(", ") ?? "",
-      experienceYears: profile ? String(profile.experienceYears) : "",
-      licenseNumber: profile?.licenseNumber ?? "",
-      license: "", // the file itself is in licenseFile
-      clinicName: profile?.clinic.name ?? "",
-      city: profile?.city ?? "",
-      consultationFee: profile ? String(profile.consultationFee) : "",
-      bio: profile?.bio ?? "",
-      expertise: profile?.expertise.join(", ") ?? "",
-      languages: profile?.languages.join(", ") ?? "",
-      image: "", // a link, instead of an uploaded photo
-    },
-  );
+  const form = useFormFields("application", {
+    specialization: profile?.specialization ?? "",
+    department: profile?.department.slug ?? "",
+    qualifications: profile?.qualifications.join(", ") ?? "",
+    experienceYears: profile ? String(profile.experienceYears) : "",
+    licenseNumber: profile?.licenseNumber ?? "",
+    license: "", // the file itself is in licenseFile
+    ...toPracticeFields(profile),
+    image: "", // a link, instead of an uploaded photo
+  });
+  const { fields, setField, showErrors, bind, controlProps, fieldProps } = form;
 
   function findErrors() {
     const errors: Partial<Record<keyof typeof fields, string>> = {};
     const isShort = (name: keyof typeof fields, least: number) => fields[name].trim().length < least;
-    const isWhole = (text: string, least: number, most: number) =>
-      /^\d+$/.test(text.trim()) && Number(text) >= least && Number(text) <= most;
-    const checkList = (name: keyof typeof LIST_LIMITS, missing: string) => {
-      const items = splitList(fields[name]);
-      if (items.length === 0) errors[name] = missing;
-      else if (items.length > LIST_LIMITS[name])
-        errors[name] = `List up to ${LIST_LIMITS[name]}, separated by commas.`;
-      else if (items.some((item) => item.length > 80))
-        errors[name] = "Put a comma between them. Each one can have up to 80 characters.";
-    };
 
     if (isShort("specialization", 3)) errors.specialization = "Enter your specialty.";
     if (!departments.some(({ value }) => value === fields.department))
       errors.department = "Choose a department.";
-    checkList("qualifications", "Enter at least one, like MBBS.");
-    if (!isWhole(fields.experienceYears, 0, 70))
+    const qualifications = checkList(fields.qualifications, 10, "Enter at least one, like MBBS.");
+    if (qualifications) errors.qualifications = qualifications;
+    if (!isWholeNumber(fields.experienceYears, 0, 70))
       errors.experienceYears = "Enter the number of years, from 0 to 70.";
     if (isShort("licenseNumber", 4)) errors.licenseNumber = "Enter the number on your license.";
     if (!licenseFile && !license) errors.license = "Add your license, so an admin can check it.";
-    if (isShort("clinicName", 3)) errors.clinicName = "Enter the name of your clinic or hospital.";
-    if (!fields.city) errors.city = "Choose a city.";
-    if (!isWhole(fields.consultationFee, 100, 20_000))
-      errors.consultationFee = "Enter a fee from 100 to 20,000 taka.";
-    if (isShort("bio", 20)) errors.bio = "Write a little more (at least 20 characters).";
-    checkList("expertise", "Enter at least one, like Hypertension.");
-    checkList("languages", "Enter at least one, like Bangla.");
+    Object.assign(errors, findPracticeErrors(fields));
     if (fields.image.trim() && !isHttpsUrl(fields.image))
       errors.image = "Enter a full link that starts with https://";
     else if (!fields.image.trim() && !photo && !currentPhoto)
@@ -126,13 +95,7 @@ export function ApplicationForm({
         qualifications: splitList(fields.qualifications),
         experienceYears: Number(fields.experienceYears),
         licenseNumber: fields.licenseNumber.trim(),
-        clinicName: fields.clinicName.trim(),
-        city: fields.city,
-        consultationFee: Number(fields.consultationFee),
-        modes: visits === "both" ? ["in-person", "online"] : [visits],
-        bio: fields.bio.trim(),
-        languages: splitList(fields.languages),
-        expertise: splitList(fields.expertise),
+        ...toPracticeValues(fields),
         image: fields.image.trim() || undefined,
       }),
     );
@@ -210,51 +173,11 @@ export function ApplicationForm({
       </Section>
 
       <Section title="Where and how you see patients">
-        <FormField {...fieldProps("clinicName")} label="Clinic or hospital">
-          <Input {...bind("clinicName")} maxLength={100} className="h-11" />
-        </FormField>
-        <FormField {...fieldProps("city")} label="City">
-          <OptionSelect
-            {...controlProps("city")}
-            options={cityOptions}
-            value={fields.city}
-            onChange={(value) => setField("city", value)}
-          />
-        </FormField>
-        <FormField {...fieldProps("consultationFee")} label="Consultation fee (৳)">
-          <Input
-            {...bind("consultationFee")}
-            type="number"
-            inputMode="numeric"
-            min={100}
-            className="h-11"
-          />
-        </FormField>
-        <div className="grid content-start gap-2">
-          <p aria-hidden="true" className="text-sm leading-none font-medium">
-            Consultation type
-          </p>
-          <ChoiceCards
-            legend="Consultation type"
-            name="application-visits"
-            options={visitChoices}
-            value={visits}
-            onChange={setVisits}
-            className="sm:grid-cols-3"
-          />
-        </div>
+        <VisitFields {...form} />
       </Section>
 
       <Section title="What patients see">
-        <FormField {...fieldProps("bio")} label="About you" className="sm:col-span-2">
-          <Textarea {...bind("bio")} maxLength={BIO_LIMIT} className="min-h-32" />
-        </FormField>
-        <FormField {...fieldProps("expertise")} label="Conditions you treat">
-          <Input {...bind("expertise")} placeholder="Hypertension, Chest pain" className="h-11" />
-        </FormField>
-        <FormField {...fieldProps("languages")} label="Languages">
-          <Input {...bind("languages")} placeholder="Bangla, English" className="h-11" />
-        </FormField>
+        <AboutFields {...form} />
         <div className="sm:col-span-2">
           <PhotoField
             name={profile?.name ?? ""}
