@@ -6,10 +6,10 @@ import { Button } from "@/components/ui/button";
 export function PayButton({ amountLabel }: { amountLabel: string }) {
   return (
     <Button
-      // TODO (payment step): POST /api/payments/init, then open the SSLCommerz page it returns
+      // TODO (payment step): POST /api/payments/checkout, then open the Stripe page it returns
       onClick={() =>
         toast.info("Payments aren't connected yet.", {
-          description: "This will open SSLCommerz once the CareSync server is connected.",
+          description: "This button will open a secure Stripe page.",
         })
       }
     >

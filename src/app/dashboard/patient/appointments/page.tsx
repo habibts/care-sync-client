@@ -3,7 +3,7 @@ import Link from "next/link";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { AppointmentList } from "@/components/dashboard/patient/appointment-list";
 import { Button } from "@/components/ui/button";
-import { getMyAppointments } from "@/data/sample-patient";
+import { getMyAppointments } from "@/lib/api";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "My Appointments" };
@@ -27,7 +27,7 @@ export default async function MyAppointmentsPage({
         </Button>
       </DashboardHeading>
       <AppointmentList
-        appointments={getMyAppointments()}
+        appointments={await getMyAppointments()}
         view={typeof view === "string" ? view : undefined}
       />
     </>

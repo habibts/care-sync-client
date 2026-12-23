@@ -7,8 +7,8 @@ import { NowPanel } from "@/components/dashboard/now-panel";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { AiHelpBanner } from "@/components/shared/ai-help-banner";
 import { Button } from "@/components/ui/button";
-import { getMyAppointments, getMyPayments } from "@/data/sample-patient";
-import { formatDate, formatFee, formatSlot } from "@/lib/format";
+import { getMyAppointments, getMyPayments } from "@/lib/api";
+import { formatDate, formatFee, formatSlot, formatTime } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Patient Dashboard" };
@@ -17,12 +17,12 @@ const base = "/dashboard/patient";
 
 export default async function PatientDashboardPage() {
   const user = await requireUser("patient");
-  const appointments = getMyAppointments();
+  const [appointments, payments] = await Promise.all([getMyAppointments(), getMyPayments()]);
   const next = appointments.find((a) => a.status === "confirmed" || a.status === "in-progress");
   const unpaid = appointments.filter((a) => a.status === "pending");
   const completed = appointments.filter((a) => a.status === "completed");
   const prescriptions = completed.filter((a) => a.prescription).slice(0, 3);
-  const totalPaid = getMyPayments()
+  const totalPaid = payments
     .filter((p) => p.status === "paid")
     .reduce((sum, p) => sum + p.amount, 0);
 
@@ -62,7 +62,8 @@ export default async function PatientDashboardPage() {
             <strong className="font-semibold">
               Your appointment with {appointment.doctor.name} isn&apos;t confirmed yet.
             </strong>{" "}
-            Pay {formatFee(appointment.doctor.consultationFee)} to keep{" "}
+            Pay {formatFee(appointment.fee)}
+            {appointment.payBefore && ` before ${formatTime(appointment.payBefore)}`} to keep{" "}
             {formatSlot(appointment.startsAt)}.
           </Notice>
         ))}
@@ -109,7 +110,7 @@ export default async function PatientDashboardPage() {
                       aria-hidden="true"
                     />
                     <span className="font-semibold">
-                      {appointment.reason}
+                      {appointment.reason || appointment.doctor.specialization}
                     </span>
                     <span className="text-sm">{appointment.doctor.name}</span>
                     <span className="text-sm text-muted-foreground tabular-nums">

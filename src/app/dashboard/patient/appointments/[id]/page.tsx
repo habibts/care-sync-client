@@ -6,8 +6,8 @@ import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getMyAppointments } from "@/data/sample-patient";
-import { formatFee, formatSlot } from "@/lib/format";
+import { getMyAppointment } from "@/lib/api";
+import { bookingNumber, formatFee, formatSlot } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Appointment Details" };
@@ -15,8 +15,7 @@ export const metadata: Metadata = { title: "Appointment Details" };
 export default async function AppointmentPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser("patient");
   const { id } = await params;
-  // Only looks through this patient's own appointments. The server must do the same.
-  const appointment = getMyAppointments().find((a) => a._id === id);
+  const appointment = await getMyAppointment(id);
   if (!appointment) notFound();
 
   const { doctor, prescription, mode, status } = appointment;
@@ -25,8 +24,8 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
     ["Doctor", `${doctor.name}, ${doctor.specialization}`],
     ["Date and time", formatSlot(appointment.startsAt)],
     ["Type", mode === "online" ? "Online video call" : `In person at ${doctor.clinic.name}, ${doctor.city}`],
-    ["Reason for visit", appointment.reason],
-    ["Consultation fee", formatFee(doctor.consultationFee)],
+    ["Reason for visit", appointment.reason || "Not given"],
+    ["Consultation fee", formatFee(appointment.fee)],
   ];
 
   return (
@@ -37,7 +36,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> My appointments
       </Link>
-      <DashboardHeading title={`Appointment ${appointment._id}`}>
+      <DashboardHeading title={`Appointment ${bookingNumber(appointment._id)}`}>
         {prescription && <PrintButton />}
       </DashboardHeading>
 

@@ -18,16 +18,18 @@ import type { Appointment } from "@/types";
 /** Asks before cancelling, because the slot goes back to other patients straight away. */
 export function CancelButton({
   appointment,
+  isBusy,
   onConfirm,
 }: {
   appointment: Appointment;
+  isBusy: boolean;
   onConfirm: () => void;
 }) {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="outline">
-          Cancel
+        <Button variant="outline" disabled={isBusy}>
+          {isBusy ? "Cancelling…" : "Cancel"}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

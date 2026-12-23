@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { cancelAppointment } from "@/app/actions/appointments";
 import { CancelButton } from "@/components/dashboard/patient/cancel-button";
 import { PayButton } from "@/components/dashboard/patient/pay-button";
 import { ViewTabs } from "@/components/dashboard/view-tabs";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { formatFee, formatShortDay, formatTime } from "@/lib/format";
+import { bookingNumber, formatFee, formatShortDay, formatTime } from "@/lib/format";
 import type { Appointment, AppointmentStatus } from "@/types";
 
 const views: { value: string; label: string; statuses: AppointmentStatus[]; empty: string }[] = [
@@ -35,26 +36,14 @@ const views: { value: string; label: string; statuses: AppointmentStatus[]; empt
 
 /** The chosen view lives in the URL (?view=completed), so Back and refresh keep it. */
 export function AppointmentList({
-  appointments: initial,
+  appointments,
   view,
 }: {
   appointments: Appointment[];
   view?: string;
 }) {
-  const [appointments, setAppointments] = useState(initial);
   const active = views.find((v) => v.value === view) ?? views[0];
   const visible = appointments.filter((a) => active.statuses.includes(a.status));
-
-  function cancel(id: string) {
-    // TODO (booking step): PATCH /api/appointments/:id/cancel first, and only change
-    // the list when the server agrees. The server must allow this for pending ones only.
-    setAppointments((current) =>
-      current.map((a) => (a._id === id ? { ...a, status: "cancelled" } : a)),
-    );
-    toast.success("Appointment cancelled", {
-      description: "This is a preview, so it will come back when you refresh the page.",
-    });
-  }
 
   return (
     <>
@@ -78,11 +67,7 @@ export function AppointmentList({
       ) : (
         <ul className="mt-5 grid gap-4">
           {visible.map((appointment) => (
-            <AppointmentRow
-              key={appointment._id}
-              appointment={appointment}
-              onCancel={() => cancel(appointment._id)}
-            />
+            <AppointmentRow key={appointment._id} appointment={appointment} />
           ))}
         </ul>
       )}
@@ -90,14 +75,20 @@ export function AppointmentList({
   );
 }
 
-function AppointmentRow({
-  appointment,
-  onCancel,
-}: {
-  appointment: Appointment;
-  onCancel: () => void;
-}) {
+function AppointmentRow({ appointment }: { appointment: Appointment }) {
   const { doctor, status, mode } = appointment;
+  const [isCancelling, startCancelling] = useTransition();
+
+  // The new list comes back together with the answer
+  const cancel = () =>
+    startCancelling(async () => {
+      const result = await cancelAppointment(appointment._id).catch(() => ({
+        ok: false as const,
+        message: "We couldn't reach the server. Please try again.",
+      }));
+      if (result.ok) toast.success("Appointment cancelled");
+      else toast.error("This appointment wasn't cancelled", { description: result.message });
+    });
 
   return (
     <li className="surface surface-hover grid animate-enter grid-cols-[1fr_auto] gap-x-6 gap-y-3 p-4 sm:p-5 md:grid-cols-[8.5rem_1fr_auto]">
@@ -112,13 +103,18 @@ function AppointmentRow({
         <h2 className="text-lg">{doctor.name}</h2>
         <p className="text-sm">{doctor.specialization}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {mode === "online" ? "Online" : doctor.clinic.name}. Booking {appointment._id}
+          {mode === "online" ? "Online" : doctor.clinic.name}. Booking {bookingNumber(appointment._id)}
         </p>
+        {status === "pending" && appointment.payBefore && (
+          <p className="mt-1 text-sm font-medium">
+            Pay before {formatTime(appointment.payBefore)} to keep this time.
+          </p>
+        )}
         <div className="mt-3 flex flex-wrap gap-2">
           {status === "pending" && (
             <>
-              <PayButton amountLabel={formatFee(doctor.consultationFee)} />
-              <CancelButton appointment={appointment} onConfirm={onCancel} />
+              <PayButton amountLabel={formatFee(appointment.fee)} />
+              <CancelButton appointment={appointment} isBusy={isCancelling} onConfirm={cancel} />
             </>
           )}
           {status === "cancelled" && (
