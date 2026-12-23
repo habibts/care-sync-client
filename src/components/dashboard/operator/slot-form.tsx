@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import type { SlotValues } from "@/app/actions/slots";
 import { ChoiceCards } from "@/components/shared/choice-cards";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useFormFields } from "@/hooks/use-form-fields";
-import { formatTime } from "@/lib/format";
+import { formatTime, toDateKey, toTimeKey } from "@/lib/format";
 import { findOverlap, MAX_SLOT_MINUTES, MIN_SLOT_MINUTES, toIso } from "@/lib/slots";
-import type { ConsultationMode, DoctorSlot } from "@/types";
+import type { ActionResult, ConsultationMode, DoctorSlot } from "@/types";
 
 const modes = [
   { value: "in-person", label: "In person" },
@@ -31,20 +32,22 @@ export function SlotForm({
   defaultFee: number;
   doctorName: string;
   clinicName: string;
-  onSave: (values: Pick<DoctorSlot, "startsAt" | "endsAt" | "fee" | "mode">) => void;
+  onSave: (values: SlotValues) => Promise<ActionResult>;
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<ConsultationMode>(slot?.mode ?? "in-person");
+  const [isSaving, startSaving] = useTransition();
+  const [problem, setProblem] = useState<string>(); // what the server said
   const { fields, showErrors, bind, fieldProps } = useFormFields("slot", {
-    // ISO text in Bangladesh time: "2026-12-24T16:00:00+06:00"
-    date: slot?.startsAt.slice(0, 10) ?? "",
-    start: slot?.startsAt.slice(11, 16) ?? "",
-    end: slot?.endsAt.slice(11, 16) ?? "",
+    date: slot ? toDateKey(slot.startsAt) : "",
+    start: slot ? toTimeKey(slot.startsAt) : "",
+    end: slot ? toTimeKey(slot.endsAt) : "",
     fee: String(slot?.fee ?? defaultFee),
   });
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
+    setProblem(undefined);
     const { date, start, end } = fields;
     const startsAt = toIso(date, start);
     const endsAt = toIso(date, end);
@@ -68,7 +71,11 @@ export function SlotForm({
       if (clash)
         errors.start = `Overlaps your ${formatTime(clash.startsAt)} to ${formatTime(clash.endsAt)} slot.`;
     }
-    if (showErrors(errors)) onSave({ startsAt, endsAt, fee, mode });
+    if (!showErrors(errors)) return;
+    startSaving(async () => {
+      const result = await onSave({ startsAt, endsAt, fee, mode });
+      if (!result.ok) setProblem(result.message);
+    });
   }
 
   return (
@@ -97,12 +104,17 @@ export function SlotForm({
       <p className="text-sm text-muted-foreground">
         Added from your account: {doctorName}, {clinicName}
       </p>
+      {problem && (
+        <p role="alert" className="text-sm text-destructive">
+          {problem}
+        </p>
+      )}
       <DialogFooter>
         <Button type="button" variant="outline" size="lg" onClick={onClose}>
           Close
         </Button>
-        <Button type="submit" size="lg">
-          {slot ? "Save slot" : "Add slot"}
+        <Button type="submit" size="lg" disabled={isSaving}>
+          {isSaving ? "Saving…" : slot ? "Save slot" : "Add slot"}
         </Button>
       </DialogFooter>
     </form>
