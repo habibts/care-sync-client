@@ -5,9 +5,9 @@ import { ArrowLeft } from "lucide-react";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getMyPayments, getRegistrationNumber } from "@/data/sample-patient";
+import { getMyPayment } from "@/lib/api";
 import { siteConfig } from "@/lib/constants";
-import { formatDate, formatFee, formatSlot } from "@/lib/format";
+import { bookingNumber, formatDate, formatFee, formatSlot } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Payment Receipt" };
@@ -15,20 +15,19 @@ export const metadata: Metadata = { title: "Payment Receipt" };
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser("patient");
   const { id } = await params;
-  // Only this patient's own payments, and only paid ones have a receipt.
-  const payment = getMyPayments().find((p) => p._id === id && p.status === "paid");
-  if (!payment) notFound();
+  const payment = await getMyPayment(id);
+  if (payment?.status !== "paid") notFound(); // only paid ones have a receipt
 
   const { appointment } = payment;
   const { doctor } = appointment;
   const facts = [
     ["Billed to", `${user.name}, ${user.email}`],
-    ["Paid on", formatDate(payment.createdAt)],
+    ["Paid on", formatDate(payment.paidAt ?? payment.createdAt)],
     ["Transaction ID", payment.transactionId],
     ["Payment method", payment.method],
     ["Doctor", `${doctor.name}, ${doctor.qualifications.join(", ")}`],
-    ["Doctor registration no.", getRegistrationNumber(doctor._id)],
-    ["Appointment", `${appointment._id}, ${formatSlot(appointment.startsAt)}`],
+    ...(doctor.licenseNumber ? [["Doctor registration no.", doctor.licenseNumber]] : []),
+    ["Appointment", `${bookingNumber(appointment._id)}, ${formatSlot(appointment.startsAt)}`],
     ["Clinic", `${doctor.clinic.name}, ${doctor.city}`],
   ];
 
@@ -40,7 +39,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
       >
         <ArrowLeft className="size-4" aria-hidden="true" /> Payment history
       </Link>
-      <DashboardHeading title={`Receipt ${payment._id}`}>
+      <DashboardHeading title={`Receipt ${bookingNumber(appointment._id)}`}>
         <PrintButton />
       </DashboardHeading>
 

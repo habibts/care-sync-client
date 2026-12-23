@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { DataTable } from "@/components/dashboard/data-table";
+import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { getMyPayments } from "@/data/sample-patient";
+import { getMyPayments } from "@/lib/api";
 import { formatDate, formatFee } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
@@ -12,10 +13,26 @@ export const metadata: Metadata = { title: "Payment History" };
 
 export default async function PaymentsPage() {
   await requireUser("patient");
-  const payments = getMyPayments();
+  const payments = await getMyPayments();
   const totalPaid = payments
     .filter((payment) => payment.status === "paid")
     .reduce((sum, payment) => sum + payment.amount, 0);
+
+  if (payments.length === 0) {
+    return (
+      <>
+        <DashboardHeading title="Payment history" />
+        <EmptyState
+          title="You have no payments yet."
+          description="When you book a visit, its payment and receipt appear here."
+        >
+          <Button asChild>
+            <Link href="/doctors">Find a specialist</Link>
+          </Button>
+        </EmptyState>
+      </>
+    );
+  }
 
   return (
     <>
@@ -36,7 +53,7 @@ export default async function PaymentsPage() {
           <tr key={payment._id}>
             <td>
               <p className="font-medium">{payment.appointment.doctor.name}</p>
-              <p className="mt-0.5 text-muted-foreground">{formatDate(payment.createdAt)}</p>
+              <p className="mt-0.5 text-muted-foreground">{formatDate(payment.paidAt ?? payment.createdAt)}</p>
             </td>
             <td className="hidden md:table-cell">
               {payment.transactionId ? (
@@ -62,7 +79,7 @@ export default async function PaymentsPage() {
                 {payment.status === "paid" ? (
                   <Link
                     href={`/dashboard/patient/payments/${payment._id}`}
-                    aria-label={`Receipt for ${payment.appointment.doctor.name}, ${formatDate(payment.createdAt)}`}
+                    aria-label={`Receipt for ${payment.appointment.doctor.name}, ${formatDate(payment.paidAt ?? payment.createdAt)}`}
                   >
                     Receipt
                   </Link>

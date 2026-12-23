@@ -1,5 +1,4 @@
-// Temporary data for the payment pages and the admin dashboard. Everything here is fictional.
-// Future: GET /api/payments/me
+// Temporary data for the admin dashboard. Everything here is fictional.
 // Dates are counted from today, so "upcoming" appointments always stay in the future.
 
 import { fromToday } from "@/data/from-today";
@@ -103,13 +102,9 @@ export function getMyPayments(): Payment[] {
 
   return [
     payment("CS-1051", fromToday(-1, "21:15")),
-    payment("CS-1048", fromToday(-1, "20:40"), "bKash"),
+    payment("CS-1048", fromToday(-1, "20:40"), "Visa card"),
     payment("CS-1047", fromToday(-2, "13:05"), "Visa card"),
-    payment("CS-1033", fromToday(-14, "10:22"), "Nagad"),
-    payment("CS-1018", fromToday(-38, "21:10"), "bKash"),
+    payment("CS-1033", fromToday(-14, "10:22"), "Mastercard card"),
+    payment("CS-1018", fromToday(-38, "21:10"), "Visa card"),
   ];
 }
-
-/** Placeholder registration number for receipts. Real ones come from the doctor's license. */
-export const getRegistrationNumber = (doctorId: string) =>
-  `SAMPLE-${doctorId.replace(/\D/g, "").padStart(5, "0")}`;
