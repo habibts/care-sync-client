@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import { jwt } from "better-auth/plugins/jwt";
 import { mongoClient } from "@/lib/mongodb";
 import { isHttpsUrl, isStrongPassword } from "@/lib/validation";
 import type { Role } from "@/types";
@@ -38,6 +39,22 @@ export const auth = betterAuth({
       role: { type: roles, required: false, defaultValue: "patient" },
     },
   },
+
+  plugins: [
+    // GET /api/auth/token gives a logged-in person a short-lived token for our Express API.
+    // The API checks it with the public keys from /api/auth/jwks.
+    jwt({
+      jwt: {
+        audience: "caresync-api",
+        // Short, because a role change or logout only reaches the API with the next token
+        expirationTime: "5m",
+        // The user id is always included. Tokens can be read by anyone who has them,
+        // so nothing personal goes in here.
+        definePayload: ({ user }) => ({ role: user.role }),
+      },
+      disableSettingJwtHeader: true,
+    }),
+  ],
 
   hooks: {
     // The forms check these too, but anyone can send a request without using the form
