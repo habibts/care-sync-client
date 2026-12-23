@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { formatFee, formatShortDay, formatTime } from "@/lib/format";
 import type { DoctorSummary } from "@/types";
 
@@ -78,7 +78,7 @@ export function OpenTimes({
                         </span>
                       </span>
                       <span className="mt-3 flex items-center gap-3">
-                        <Image
+                        <DoctorPhoto
                           src={doctor.image}
                           alt=""
                           width={56}

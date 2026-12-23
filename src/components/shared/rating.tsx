@@ -1,7 +1,7 @@
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** One star with the average, e.g. "★ 4.9 (312 reviews)". */
+/** One star with the average, e.g. "★ 4.9 (312 reviews)". A new doctor has no average yet. */
 export function Rating({
   value,
   count,
@@ -11,6 +11,10 @@ export function Rating({
   count?: number;
   className?: string;
 }) {
+  if (value === 0) {
+    return <span className={cn("text-muted-foreground", className)}>No reviews yet</span>;
+  }
+
   return (
     <span className={cn("inline-flex items-center gap-1 whitespace-nowrap", className)}>
       <Star className="size-3.5 shrink-0 fill-warning text-warning" aria-hidden="true" />
@@ -19,7 +23,7 @@ export function Rating({
       {count === undefined ? (
         <span className="sr-only"> out of 5</span>
       ) : (
-        <span className="text-muted-foreground tabular-nums">({count} reviews)</span>
+        <span className="text-muted-foreground tabular-nums">({count} {count === 1 ? "review" : "reviews"})</span>
       )}
     </span>
   );

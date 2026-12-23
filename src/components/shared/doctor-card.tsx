@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
+import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { Rating } from "@/components/shared/rating";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
   return (
     <article className="group surface surface-hover grid gap-x-6 gap-y-5 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:p-5">
       <div className="flex min-w-0 gap-4 sm:gap-5">
-        <Image
+        <DoctorPhoto
           src={doctor.image}
           alt={`Portrait of ${doctor.name}`}
           width={96}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
+import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { Heartbeat } from "@/components/shared/heartbeat";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
@@ -118,7 +118,7 @@ export default async function AboutPage() {
           {advisoryTeam.map(({ doctor, focus }, index) => (
             <Reveal as="li" key={doctor._id} delay={(index % 3) * 90} className="min-w-0">
               <div className="group surface surface-hover relative flex h-full gap-4 p-4 sm:p-5">
-              <Image
+              <DoctorPhoto
                 src={doctor.image}
                 alt=""
                 width={96}

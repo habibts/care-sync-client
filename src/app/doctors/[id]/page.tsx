@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookingPanel } from "@/components/doctors/booking-panel";
 import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
+import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { Rating, Stars } from "@/components/shared/rating";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
 import { getDoctorReviews } from "@/data/sample-doctor-profile";
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!doctor) return { title: "Doctor not found" };
   return {
     title: `${doctor.name}, ${doctor.specialization}`,
-    description: `Book ${doctor.name} (${doctor.specialization}) at ${doctor.clinic.name}, ${doctor.city}. Fee ${formatFee(doctor.consultationFee)}, rated ${doctor.avgRating}/5.`,
+    description: `Book ${doctor.name} (${doctor.specialization}) at ${doctor.clinic.name}, ${doctor.city}. Fee ${formatFee(doctor.consultationFee)}${doctor.reviewCount > 0 ? `, rated ${doctor.avgRating}/5` : ""}.`,
   };
 }
 
@@ -77,7 +77,7 @@ export default async function DoctorDetailsPage({ params }: Props) {
             />
           </div>
           <div className="px-5 sm:flex sm:gap-6 sm:px-7">
-            <Image
+            <DoctorPhoto
               src={doctor.image}
               alt={`Portrait of ${doctor.name}`}
               width={128}

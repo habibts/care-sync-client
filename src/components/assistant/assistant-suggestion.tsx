@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { Rating } from "@/components/shared/rating";
 import { formatFee } from "@/lib/format";
 import type { AssistantReply, DoctorSummary } from "@/types";
@@ -24,7 +24,7 @@ export function AssistantSuggestion({
               href={`/doctors/${doctor._id}`}
               className="group flex items-center gap-3 py-3 outline-none focus-visible:bg-muted"
             >
-              <Image
+              <DoctorPhoto
                 src={doctor.image}
                 alt=""
                 width={48}

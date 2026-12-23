@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
+import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { Rating } from "@/components/shared/rating";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
@@ -55,7 +55,7 @@ function FeaturedDoctor({ doctor }: { doctor: DoctorSummary }) {
 
       <div className="flex flex-1 flex-col px-5 pb-5">
         <div className="flex items-end justify-between">
-          <Image
+          <DoctorPhoto
             src={doctor.image}
             alt={`Portrait of ${doctor.name}`}
             width={96}

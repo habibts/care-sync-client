@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
+import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { cn } from "@/lib/utils";
 import type { Department, DoctorSummary } from "@/types";
 
@@ -47,7 +47,7 @@ export function DepartmentMosaic({
           >
             <span>
               {doctor && (
-                <Image
+                <DoctorPhoto
                   src={doctor.image}
                   alt=""
                   width={96}
