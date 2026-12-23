@@ -1,3 +1,5 @@
+import type { Role } from "@/types";
+
 // Site-wide settings used by the navbar, footer, contact page and metadata.
 
 export const siteConfig = {
@@ -70,3 +72,12 @@ export const dashboardRoutes = {
   operator: "/dashboard/operator",
   admin: "/dashboard/admin",
 } as const;
+
+/**
+ * The page to open after logging in. Someone on the way to "/dashboard", or to the dashboard of
+ * another role, goes straight to their own. Otherwise the page is empty until the redirect is done.
+ */
+export function pageAfterLogin(redirect: string, role: Role): string {
+  const own = dashboardRoutes[role];
+  return redirect.startsWith("/dashboard") && !redirect.startsWith(own) ? own : redirect;
+}

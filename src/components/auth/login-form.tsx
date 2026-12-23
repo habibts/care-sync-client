@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormFields } from "@/hooks/use-form-fields";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { pageAfterLogin } from "@/lib/constants";
 import { isEmail } from "@/lib/validation";
+import type { Role } from "@/types";
 
 /** `redirect` is the page to open after login. */
 export function LoginForm({ redirect }: { redirect: string }) {
@@ -39,7 +41,7 @@ export function LoginForm({ redirect }: { redirect: string }) {
       return;
     }
     toast.success(`Welcome back, ${data.user.name}`);
-    router.replace(redirect);
+    router.replace(pageAfterLogin(redirect, data.user.role as Role));
     router.refresh();
   }
 

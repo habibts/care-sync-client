@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormFields } from "@/hooks/use-form-fields";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
+import { pageAfterLogin } from "@/lib/constants";
 import { settle } from "@/lib/settle";
 import { cn } from "@/lib/utils";
 import { isEmail, isHttpsUrl, isStrongPassword, passwordRules } from "@/lib/validation";
@@ -90,7 +91,7 @@ export function RegisterForm({
           ? `Your ${failed.join(" and ")} couldn't be saved. You can add ${failed.length > 1 ? "them" : "it"} later.`
           : undefined,
     });
-    router.replace(redirect);
+    router.replace(pageAfterLogin(redirect, role));
     router.refresh();
   }
 
