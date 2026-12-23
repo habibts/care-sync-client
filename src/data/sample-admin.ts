@@ -170,7 +170,7 @@ export function getAllPayments(): AdminPayment[] {
       transactionId: p.transactionId,
     }),
   );
-  const methods = ["bKash", "Nagad", "Visa card", "Rocket", "bKash"];
+  const methods = ["Visa card", "Mastercard card", "Visa card", "Amex card", "Visa card"];
   const others = getMyVisits()
     .filter((visit) => visit.status !== "pending")
     .map(

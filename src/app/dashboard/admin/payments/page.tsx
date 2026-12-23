@@ -37,7 +37,7 @@ export default async function AdminPaymentsPage({
     <>
       <DashboardHeading
         title="Payments"
-        description="Every payment made through SSLCommerz, newest first."
+        description="Every payment made through Stripe, newest first."
       />
       <TableToolbar
         label="Filter payments"

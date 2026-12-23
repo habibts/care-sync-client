@@ -325,7 +325,7 @@ export const testimonials: Testimonial[] = [
     location: "Agrabad, Chattogram",
     rating: 5,
     comment:
-      "Booking a pediatrician used to mean hours of phone calls. Here I picked a 10 AM slot, paid with bKash through SSLCommerz, and the confirmation came instantly. No waiting room chaos.",
+      "Booking a pediatrician used to mean hours of phone calls. Here I picked a 10 AM slot, paid by card, and the confirmation came instantly. No waiting room chaos.",
     doctorName: "Dr. Nusrat Jahan",
     department: "Pediatrics",
   },

@@ -33,10 +33,10 @@ export const patientSteps: PatientStep[] = [
   {
     title: "Pay securely",
     description:
-      "Pay the consultation fee with bKash, Nagad, cards or net banking through SSLCommerz. Your booking is confirmed instantly.",
+      "Pay the consultation fee by card through Stripe. Your booking is confirmed as soon as you have paid.",
     details: [
       "You see the full fee before you pay",
-      "Payment details are entered on SSLCommerz, not on CareSync",
+      "Card details are entered on Stripe, not on CareSync",
       "Download your receipt from your dashboard",
     ],
   },
