@@ -10,7 +10,7 @@ You need Node.js 22.18 or newer and a free MongoDB Atlas database.
 
 1. Install the packages: `npm install`
 2. Copy `.env.example` to `.env.local` and fill in your values
-3. Start the API in `care-sync-server`, because the doctors, appointments and payments come from there
+3. Start the API in `care-sync-server`, because the doctors, appointments, payments and the doctor dashboard come from there
 4. Start the website: `npm run dev`
 5. Open http://localhost:3000
 

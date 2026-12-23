@@ -6,13 +6,8 @@ import { NowPanel } from "@/components/dashboard/now-panel";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { fromToday } from "@/data/from-today";
-import {
-  getMonthlyStats,
-  getMySlots,
-  getMyVisits,
-} from "@/data/sample-doctor-dashboard";
-import { formatFee, formatLongDay, formatTime } from "@/lib/format";
+import { getApprovedDoctor, getMyNumbers, getMyPatients, getMySlots } from "@/lib/api";
+import { formatFee, formatLongDay, formatTime, toDateKey } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Doctor Dashboard" };
@@ -21,11 +16,18 @@ const base = "/dashboard/operator";
 
 export default async function OperatorDashboardPage() {
   const user = await requireUser("operator");
-  const today = fromToday(0, "12:00");
-  const visits = getMyVisits().filter((v) => v.startsAt.slice(0, 10) === today.slice(0, 10));
-  const waiting = visits.filter((v) => v.status === "confirmed");
-  const current = visits.find((v) => v.status === "in-progress") ?? waiting[0];
-  const thisMonth = getMonthlyStats().at(-1);
+  if (!(await getApprovedDoctor())) return null;
+
+  const [patients, slots, { months }] = await Promise.all([
+    getMyPatients(),
+    getMySlots(),
+    getMyNumbers(),
+  ]);
+  const now = new Date().toISOString();
+  const visits = patients.filter((visit) => toDateKey(visit.startsAt) === toDateKey(now));
+  const current =
+    visits.find((visit) => visit.status === "in-progress") ??
+    visits.find((visit) => visit.status === "confirmed" && visit.attendance !== "no-show");
 
   const numbers = [
     { icon: <Users />, hue: 200, label: "Patients today", value: visits.length, href: `${base}/queue` },
@@ -33,21 +35,21 @@ export default async function OperatorDashboardPage() {
       icon: <CalendarPlus />,
       hue: 295,
       label: "Open slots",
-      value: getMySlots().filter((slot) => !slot.isBooked).length,
+      value: slots.filter((slot) => !slot.isBooked && slot.startsAt > now).length,
       href: `${base}/schedule`,
     },
     {
       icon: <Wallet />,
       hue: 72,
       label: "Earned this month",
-      value: formatFee(thisMonth?.revenue ?? 0),
+      value: formatFee(months.at(-1)?.revenue ?? 0),
       href: `${base}/earnings`,
     },
   ];
 
   return (
     <>
-      <DashboardHeading title={`Hello, ${user.name}`} description={formatLongDay(today)}>
+      <DashboardHeading title={`Hello, ${user.name}`} description={formatLongDay(now)}>
         <Button variant="outline" size="lg" asChild>
           <Link href={`${base}/schedule`}>Manage slots</Link>
         </Button>
@@ -58,7 +60,7 @@ export default async function OperatorDashboardPage() {
           title={current.status === "in-progress" ? "With you now" : "Next patient"}
           startsAt={current.startsAt}
           name={current.patient.name}
-          details={[current.reason, current.mode === "online" ? "Online" : "In person"]}
+          details={[current.reason || "No reason given", current.mode === "online" ? "Online" : "In person"]}
           href={`${base}/queue?visit=${current._id}`}
           action={current.status === "in-progress" ? "Continue consultation" : "Open patient"}
         />
@@ -88,7 +90,8 @@ export default async function OperatorDashboardPage() {
                         {visit.patient.name}
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
-                        {visit.reason}, {visit.mode === "online" ? "online" : "in person"}
+                        {visit.reason || "No reason given"},{" "}
+                        {visit.mode === "online" ? "online" : "in person"}
                       </span>
                     </span>
                     <StatusBadge status={visit.status} />

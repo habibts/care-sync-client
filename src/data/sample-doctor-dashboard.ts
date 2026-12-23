@@ -1,11 +1,10 @@
-// Temporary data for the doctor dashboard. All patients here are fictional.
-// Future: GET /api/slots/me, GET /api/appointments/doctor and GET /api/analytics/operator
+// Temporary data for the admin dashboard. All patients here are fictional.
 
 import { fromToday } from "@/data/from-today";
 import { allDoctors } from "@/data/sample-data";
-import type { DoctorSlot, DoctorSummary, MonthlyStat, PatientVisit } from "@/types";
+import type { DoctorSummary, MonthlyStat, PatientVisit } from "@/types";
 
-/** The doctor whose dashboard this is. Later this comes from the signed-in session. */
+/** The doctor these visits belong to. */
 export const currentDoctor: DoctorSummary = allDoctors[0];
 
 export function getMyVisits(): PatientVisit[] {
@@ -116,38 +115,6 @@ export function getMyVisits(): PatientVisit[] {
   ];
 }
 
-/** 30 minutes after an ISO date-time that ends in ":00+06:00". */
-function halfHourLater(iso: string) {
-  const [hours, minutes] = iso.slice(11, 16).split(":").map(Number);
-  const total = hours * 60 + minutes + 30;
-  const time = [Math.floor(total / 60), total % 60].map((n) => String(n).padStart(2, "0"));
-  return `${iso.slice(0, 11)}${time.join(":")}:00+06:00`;
-}
-
-export function getMySlots(): DoctorSlot[] {
-  const booked = getMyVisits().map((visit) => ({ startsAt: visit.startsAt, mode: visit.mode, isBooked: true }));
-  const open = (
-    [
-      [1, "16:00", "in-person"],
-      [1, "16:30", "in-person"],
-      [2, "10:00", "online"],
-      [2, "10:30", "online"],
-      [4, "17:30", "in-person"],
-      [6, "11:00", "in-person"],
-      [6, "11:30", "online"],
-    ] as const
-  ).map(([day, time, mode]) => ({ startsAt: fromToday(day, time), mode, isBooked: false }));
-
-  return [...booked, ...open]
-    .map((slot, index) => ({
-      _id: `slot-${index + 1}`,
-      ...slot,
-      endsAt: halfHourLater(slot.startsAt),
-      fee: currentDoctor.consultationFee,
-    }))
-    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-}
-
 /** The last six months, oldest first. The last one is the current month, so it isn't finished. */
 export function getMonthlyStats(): MonthlyStat[] {
   const [year, month] = fromToday(0, "12:00").split("-").map(Number);
@@ -160,12 +127,3 @@ export function getMonthlyStats(): MonthlyStat[] {
     revenue: appointments * currentDoctor.consultationFee,
   }));
 }
-
-/** How many reviews gave each number of stars. Adds up to the rating on the public profile. */
-export const ratingCounts = [
-  { stars: 5, count: 289 },
-  { stars: 4, count: 17 },
-  { stars: 3, count: 4 },
-  { stars: 2, count: 1 },
-  { stars: 1, count: 1 },
-];
