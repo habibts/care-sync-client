@@ -18,10 +18,11 @@ export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
  * another role go to their own dashboard.
  * Call it in every private page, not only in the layout: Next.js renders both at the
  * same time, so a check in the layout alone still sends the page's content.
+ * `returnTo` is the address to come back to after logging in.
  */
-export async function requireUser(role?: Role): Promise<SessionUser> {
+export async function requireUser(role?: Role, returnTo?: string): Promise<SessionUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(returnTo ? `/login?redirect=${encodeURIComponent(returnTo)}` : "/login");
   if (role && user.role !== role) redirect(dashboardRoutes[user.role]);
   return user;
 }

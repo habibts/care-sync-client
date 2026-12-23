@@ -113,7 +113,7 @@ function AppointmentRow({ appointment }: { appointment: Appointment }) {
         <div className="mt-3 flex flex-wrap gap-2">
           {status === "pending" && (
             <>
-              <PayButton amountLabel={formatFee(appointment.fee)} />
+              <PayButton appointmentId={appointment._id} amountLabel={formatFee(appointment.fee)} />
               <CancelButton appointment={appointment} isBusy={isCancelling} onConfirm={cancel} />
             </>
           )}

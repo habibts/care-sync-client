@@ -15,6 +15,7 @@ import type {
   DoctorSlot,
   DoctorSummary,
   Payment,
+  PaymentStatus,
 } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
@@ -83,10 +84,9 @@ export async function requestAsUser<T>(path: string, method = "GET", body?: unkn
 }
 
 /** For buttons and forms: runs a change and says what went wrong, instead of an error page. */
-export async function toResult(change: Promise<unknown>): Promise<ActionResult> {
+export async function toResult<T>(change: Promise<ApiAnswer<T>>): Promise<ActionResult<T>> {
   try {
-    await change;
-    return { ok: true };
+    return { ok: true, data: (await change).data };
   } catch (error) {
     // The API's own messages are written for people
     if (error instanceof ApiRequestError) return { ok: false, message: error.message };
@@ -138,3 +138,27 @@ export const getMyAppointment = (id: string) =>
   orNull(requestAsUser<Appointment>(`/appointments/${encodeURIComponent(id)}`));
 
 export const getMyPayments = async () => (await requestAsUser<Payment[]>("/payments/me")).data;
+
+/** null if it doesn't exist or belongs to someone else */
+export const getMyPayment = (id: string) =>
+  orNull(requestAsUser<Payment>(`/payments/${encodeURIComponent(id)}`));
+
+interface ConfirmedPayment {
+  _id: string;
+  appointment: string; // the appointment's ID
+  status: PaymentStatus;
+  amount: number;
+}
+
+/**
+ * Asks the API to check with Stripe whether a payment is done. Safe to repeat.
+ * null: no such payment. "unknown": Stripe didn't answer, so we can't tell yet.
+ */
+export async function confirmPayment(sessionId: string) {
+  try {
+    return await orNull(requestAsUser<ConfirmedPayment>("/payments/confirm", "POST", { sessionId }));
+  } catch (error) {
+    console.error(error);
+    return "unknown";
+  }
+}

@@ -75,7 +75,7 @@ export interface DoctorProfile extends DoctorSummary {
 }
 
 /** What a button or form gets back from the server */
-export type ActionResult = { ok: true } | { ok: false; message: string };
+export type ActionResult<T = unknown> = { ok: true; data: T } | { ok: false; message: string };
 
 export interface DoctorReview {
   _id: string;
@@ -132,12 +132,15 @@ export interface Appointment {
 
 export interface Payment {
   _id: string;
-  appointment: Appointment;
+  appointment: Omit<Appointment, "fee"> & {
+    doctor: DoctorSummary & { licenseNumber?: string }; // the number is only sent for receipts
+  };
   amount: number; // in BDT
   status: PaymentStatus;
   createdAt: string; // ISO date-time
   method?: string; // empty until paid
   transactionId?: string; // empty until paid
+  paidAt?: string; // ISO date-time
 }
 
 /** A time a doctor has opened for booking. */
