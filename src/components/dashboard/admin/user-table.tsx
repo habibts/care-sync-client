@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { changeRole } from "@/app/actions/admin";
 import { DataTable } from "@/components/dashboard/data-table";
 import {
   AlertDialog,
@@ -23,10 +24,12 @@ import {
 import { roleLabels } from "@/lib/constants";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatDate } from "@/lib/format";
-import { matchesQuery } from "@/lib/table-query";
+import { settle } from "@/lib/settle";
 import type { ManagedUser, Role } from "@/types";
 
 const roles = Object.keys(roleLabels) as Role[];
+
+const articles: Record<Role, string> = { patient: "a", operator: "a", admin: "an" };
 
 const roleEffects: Record<Role, string> = {
   patient: "They'll only be able to book and manage their own appointments.",
@@ -35,38 +38,30 @@ const roleEffects: Record<Role, string> = {
   admin: "They'll be able to approve doctors, change roles and see every payment.",
 };
 
+/** The new list comes back together with the answer to each change. */
 export function UserTable({
-  users: initial,
+  users,
   currentUserId,
-  view,
-  query,
 }: {
   users: ManagedUser[];
   currentUserId: string;
-  view: string;
-  query: string;
 }) {
-  const [users, setUsers] = useState(initial);
+  // Kept while the window closes, so its text doesn't disappear first
   const [change, setChange] = useState<{ user: ManagedUser; role: Role } | null>(null);
-
-  const visible = users.filter(
-    (user) =>
-      (view === "all" || user.role === view) && matchesQuery(query, user.name, user.email),
-  );
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSaving, startSaving] = useTransition();
 
   function saveRole() {
     if (!change) return;
-    // TODO (admin step): PATCH /api/admin/users/:id/role. The server must refuse
-    // changes to your own role, so there is always at least one admin.
-    setUsers((current) =>
-      current.map((user) => (user.id === change.user.id ? { ...user, role: change.role } : user)),
-    );
-    toast.success(`${change.user.name} is now ${roleLabels[change.role]}`, {
-      description: "This is a preview, so it resets when you refresh the page.",
+    const { user, role } = change;
+    startSaving(async () => {
+      const result = await settle(changeRole(user.id, role));
+      if (result.ok) toast.success(`${user.name} is now ${articles[role]} ${roleLabels[role].toLowerCase()}`);
+      else toast.error("The role wasn't changed", { description: result.message });
     });
   }
 
-  if (visible.length === 0) {
+  if (users.length === 0) {
     return (
       <EmptyState title="No users match" description="Try another name or role." />
     );
@@ -81,50 +76,62 @@ export function UserTable({
           { label: "Role" },
         ]}
       >
-        {visible.map((user) => (
-          <tr key={user.id}>
-            <td className="max-w-0 sm:max-w-none">
-              <p className="truncate font-medium">{user.name}</p>
-              <p className="mt-0.5 truncate text-muted-foreground">{user.email}</p>
-            </td>
-            <td className="hidden text-muted-foreground sm:table-cell">
-              {formatDate(user.joinedAt)}
-            </td>
-            <td className="w-36 sm:w-44">
-              {user.id === currentUserId ? (
-                <p>
-                  {roleLabels[user.role]} <span className="text-muted-foreground">(you)</span>
-                </p>
-              ) : (
-                <Select
-                  value={user.role}
-                  onValueChange={(role) => setChange({ user, role: role as Role })}
-                >
-                  <SelectTrigger className="w-full" aria-label={`Role of ${user.name}`}>
-                    {/* Label passed in so it shows before the page finishes loading */}
-                    <SelectValue>{roleLabels[user.role]}</SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {roles.map((role) => (
-                      <SelectItem key={role} value={role}>
-                        {roleLabels[role]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </td>
-          </tr>
-        ))}
+        {users.map((user) => {
+          // While it's being saved, the row already shows the new role
+          const role = isSaving && change?.user.id === user.id ? change.role : user.role;
+          return (
+            <tr key={user.id}>
+              <td className="max-w-0 sm:max-w-none">
+                <p className="truncate font-medium">{user.name}</p>
+                <p className="mt-0.5 truncate text-muted-foreground">{user.email}</p>
+              </td>
+              <td className="hidden text-muted-foreground sm:table-cell">
+                {formatDate(user.joinedAt)}
+              </td>
+              <td className="w-36 sm:w-44">
+                {user.id === currentUserId ? (
+                  <p>
+                    {roleLabels[user.role]} <span className="text-muted-foreground">(you)</span>
+                  </p>
+                ) : (
+                  <Select
+                    value={role}
+                    disabled={isSaving}
+                    onValueChange={(chosen) => {
+                      setChange({ user, role: chosen as Role });
+                      setIsOpen(true);
+                    }}
+                  >
+                    <SelectTrigger className="w-full" aria-label={`Role of ${user.name}`}>
+                      {/* Label passed in so it shows before the page finishes loading */}
+                      <SelectValue>{roleLabels[role]}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {roles.map((option) => (
+                        <SelectItem key={option} value={option}>
+                          {roleLabels[option]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </td>
+            </tr>
+          );
+        })}
       </DataTable>
 
-      <AlertDialog open={change !== null} onOpenChange={(isOpen) => !isOpen && setChange(null)}>
+      <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
               Change {change?.user.name} to {change && roleLabels[change.role]}?
             </AlertDialogTitle>
-            <AlertDialogDescription>{change && roleEffects[change.role]}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {change && roleEffects[change.role]}
+              {change?.user.role === "operator" &&
+                " If they are listed as a doctor, their profile is suspended."}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep as is</AlertDialogCancel>

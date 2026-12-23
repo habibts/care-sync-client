@@ -4,12 +4,15 @@ import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { DataTable } from "@/components/dashboard/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { getAllPayments } from "@/data/sample-admin";
-import { formatDate, formatFee, formatTime } from "@/lib/format";
-import { matchesQuery, readTableQuery } from "@/lib/table-query";
+import { Pagination } from "@/components/shared/pagination";
+import { getAllPayments } from "@/lib/api";
+import { bookingNumber, formatDate, formatFee, formatTime } from "@/lib/format";
 import { requireUser } from "@/lib/session";
+import { readTableQuery, toTableHref } from "@/lib/table-query";
 
 export const metadata: Metadata = { title: "All Payments" };
+
+const path = "/dashboard/admin/payments";
 
 const views = [
   { value: "all", label: "All" },
@@ -23,15 +26,13 @@ export default async function AdminPaymentsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireUser("admin");
-  const { view, query } = readTableQuery(await searchParams, views);
-  const payments = getAllPayments().filter(
-    (p) =>
-      (view === "all" || p.status === view) &&
-      matchesQuery(query, p.transactionId, p.appointmentId, p.patientName, p.doctorName),
-  );
-  const received = payments
-    .filter((p) => p.status === "paid")
-    .reduce((sum, p) => sum + p.amount, 0);
+  const table = readTableQuery(await searchParams, views);
+  const { view, query } = table;
+  const { rows, page, totalPages, received } = await getAllPayments({
+    status: view === "all" ? undefined : view,
+    search: query,
+    page: table.page,
+  });
 
   return (
     <>
@@ -41,13 +42,13 @@ export default async function AdminPaymentsPage({
       />
       <TableToolbar
         label="Filter payments"
-        path="/dashboard/admin/payments"
+        path={path}
         views={views}
         view={view}
         query={query}
         placeholder="Search name, booking or transaction"
       />
-      {payments.length === 0 ? (
+      {rows.length === 0 ? (
         <EmptyState title="No payments match" description="Try another search or status." />
       ) : (
         <>
@@ -60,7 +61,7 @@ export default async function AdminPaymentsPage({
               { label: "Status", className: "hidden sm:table-cell" },
             ]}
           >
-            {payments.map((payment) => (
+            {rows.map((payment) => (
               <tr key={payment._id}>
                 <td className="hidden md:table-cell">
                   {payment.transactionId ? (
@@ -75,7 +76,7 @@ export default async function AdminPaymentsPage({
                 <td>
                   <p className="font-medium">{payment.patientName}</p>
                   <p className="mt-0.5 text-muted-foreground">
-                    {payment.appointmentId}, {payment.doctorName}
+                    {bookingNumber(payment.appointmentId)}, {payment.doctorName}
                   </p>
                   {payment.transactionId && (
                     <p className="mt-0.5 wrap-anywhere text-muted-foreground tabular-nums md:hidden">
@@ -103,10 +104,17 @@ export default async function AdminPaymentsPage({
             ))}
           </DataTable>
           <p className="mt-4 text-sm text-muted-foreground">
-            {formatFee(received)} received in this list.
+            {formatFee(received)} received in this list{totalPages > 1 && ", on all pages"}.
           </p>
         </>
       )}
+      <div className="mt-6">
+        <Pagination
+          hrefFor={(target) => toTableHref(path, { ...table, page: target })}
+          page={page}
+          totalPages={totalPages}
+        />
+      </div>
     </>
   );
 }

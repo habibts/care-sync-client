@@ -8,6 +8,9 @@ import { auth } from "@/lib/auth";
 import { toApiParams, type DoctorQuery } from "@/lib/doctor-query";
 import type {
   ActionResult,
+  AdminAppointment,
+  AdminOverview,
+  AdminPayment,
   Appointment,
   Attachment,
   Clinic,
@@ -17,6 +20,7 @@ import type {
   DoctorReview,
   DoctorSlot,
   DoctorSummary,
+  ManagedUser,
   MyDoctorProfile,
   PatientVisit,
   Payment,
@@ -68,11 +72,14 @@ async function request<T>(
   return body;
 }
 
+/** Marks kept answers that count doctors, so an admin's change can throw them away */
+export const DOCTOR_TOTALS = "doctor-totals";
+
 /** `keepFor` is how many seconds an answer may be reused. Leave it out for always fresh data. */
 async function get<T>(path: string, keepFor = 0) {
   // Wait for a real visitor, so `npm run build` works without the API running
   await connection();
-  return request<T>(path, { next: { revalidate: keepFor } });
+  return request<T>(path, { next: { revalidate: keepFor, tags: keepFor ? [DOCTOR_TOTALS] : [] } });
 }
 
 /** The logged-in person's token for the API. cache() means one token per page. */
@@ -238,3 +245,29 @@ export const getMySlots = async () => (await requestAsUser<DoctorSlot[]>("/slots
 
 export const getMyNumbers = async () =>
   (await requestAsUser<DoctorNumbers>("/analytics/operator")).data;
+
+/* For admins only. The API checks the role on every request. */
+
+export const getAdminOverview = async () =>
+  (await requestAsUser<AdminOverview>("/admin/overview")).data;
+
+/** One page of an admin table, newest first. The API searches in the whole list. */
+async function getAdminTable<T, M = unknown>(
+  name: string,
+  filter: { search: string; page: number; role?: string; status?: string },
+) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filter)) if (value) params.set(key, String(value));
+  const { data, meta } = await requestAsUser<T[]>(`/admin/${name}?${params}`);
+  return { rows: data, ...(meta as PageMeta & M) };
+}
+
+export const getUsers = (filter: { role?: string; search: string; page: number }) =>
+  getAdminTable<ManagedUser>("users", filter);
+
+export const getAllAppointments = (filter: { status?: string; search: string; page: number }) =>
+  getAdminTable<AdminAppointment>("appointments", filter);
+
+/** `received` adds up every paid row that matches, on all pages */
+export const getAllPayments = (filter: { status?: string; search: string; page: number }) =>
+  getAdminTable<AdminPayment, { received: number }>("payments", filter);

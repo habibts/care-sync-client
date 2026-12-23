@@ -1,5 +1,4 @@
-// Shared types. These mirror the shapes the Express API will return,
-// so the UI can switch from sample data to real data without changes.
+// Shared types. These mirror the shapes the Express API returns.
 
 export type Role = "patient" | "operator" | "admin";
 
@@ -239,6 +238,17 @@ export interface ManagedDoctor {
 
 export interface ManagedUser extends SessionUser {
   joinedAt: string; // ISO date-time
+}
+
+/** The whole platform in numbers */
+export interface AdminOverview {
+  totalRevenue: number; // in BDT
+  totalUsers: number;
+  activeAppointments: number; // pending, confirmed or in progress
+  waitingDoctors: number;
+  months: MonthlyStat[]; // the last six, oldest first
+  /** Appointments per department in the same months, the busiest first */
+  topSpecialties: { label: string; count: number }[];
 }
 
 export interface AdminAppointment {

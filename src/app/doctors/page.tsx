@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ActiveFilters } from "@/components/doctors/active-filters";
 import { DoctorFilterPanel, DoctorsToolbar } from "@/components/doctors/doctor-filters";
-import { Pagination } from "@/components/doctors/pagination";
 import { DoctorCard } from "@/components/shared/doctor-card";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
 import { getDepartments, getDoctors } from "@/lib/api";
 import { PAGE_SIZE, parseDoctorQuery, toQueryString } from "@/lib/doctor-query";
@@ -126,7 +126,11 @@ export default async function DoctorsPage({
           )}
 
           <div className="mt-6">
-            <Pagination query={query} page={result.page} totalPages={result.totalPages} />
+            <Pagination
+              hrefFor={(page) => `/doctors${toQueryString({ ...query, page })}`}
+              page={result.page}
+              totalPages={result.totalPages}
+            />
           </div>
         </div>
       </div>
