@@ -16,7 +16,7 @@ export const sampleProfile: UserProfile = {
   bio: "Allergic to penicillin. I prefer evening appointments.",
 };
 
-/** The doctor shown in the doctor dashboard. Same person as doctor "doc-1" in the listings. */
+/** The doctor shown in the doctor dashboard. */
 export const sampleDoctorUser: SessionUser = {
   id: "user-2",
   name: "Dr. Farhana Rahman",

@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { departments } from "@/data/sample-data";
+import type { Department } from "@/types";
 
 const ALL = "all"; // Radix Select doesn't allow an empty value, so "all" means no filter
 
@@ -22,12 +22,14 @@ const ALL = "all"; // Radix Select doesn't allow an empty value, so "all" means 
  * /doctors?department=cardiology&city=Dhaka (the All Doctors page reads these).
  */
 export function HeroSearch({
+  departments,
   department,
   onDepartmentChange,
   city,
   onCityChange,
   cities,
 }: {
+  departments: Department[];
   /** A department slug, or "" for all of them. */
   department: string;
   onDepartmentChange: (slug: string) => void;

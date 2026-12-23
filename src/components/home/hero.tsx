@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Heartbeat } from "@/components/shared/heartbeat";
-import { departments } from "@/data/sample-data";
-import type { DoctorSummary } from "@/types";
+import type { Department, DoctorSummary } from "@/types";
 import { DepartmentMosaic } from "./department-mosaic";
 import { HeroSearch } from "./hero-search";
 import { OpenTimes } from "./open-times";
@@ -14,10 +13,17 @@ import { OpenTimes } from "./open-times";
  * or typing a city also narrows the open times, so people see real openings before
  * they search. `doctors` are sorted by earliest open time.
  */
-export function Hero({ doctors, cities }: { doctors: DoctorSummary[]; cities: string[] }) {
+export function Hero({
+  doctors,
+  departments,
+}: {
+  doctors: DoctorSummary[];
+  departments: Department[];
+}) {
   const [department, setDepartment] = useState("");
   const [city, setCity] = useState("");
 
+  const cities = [...new Set(departments.flatMap((d) => d.cities))].sort();
   const typedCity = city.trim().toLowerCase();
   const matches = doctors.filter(
     (doctor) =>
@@ -40,13 +46,19 @@ export function Hero({ doctors, cities }: { doctors: DoctorSummary[]; cities: st
             </p>
             <Heartbeat className="mt-7 hidden max-w-xl text-board-muted/60 lg:block" />
           </div>
-          <DepartmentMosaic doctors={doctors} selected={department} onSelect={setDepartment} />
+          <DepartmentMosaic
+            departments={departments}
+            doctors={doctors}
+            selected={department}
+            onSelect={setDepartment}
+          />
         </div>
       </div>
 
       <div className="relative container-page -mt-18">
         <div className="animate-enter [animation-delay:240ms]">
           <HeroSearch
+            departments={departments}
             department={department}
             onDepartmentChange={setDepartment}
             city={city}

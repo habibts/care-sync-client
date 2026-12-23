@@ -1,11 +1,14 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Shown instantly while a page loads its data (e.g. the doctor list from the API).
- * Placeholder shapes follow the usual page: a heading, then a ruled list,
- * so the layout doesn't jump when the real content arrives.
+ * Shown while a page loads its data. Placeholder shapes follow the usual page: a heading,
+ * then a ruled list, so the layout doesn't jump when the real content arrives.
+ *
+ * Use it in a loading.tsx only for pages whose own address doesn't change. On pages with
+ * filters or page numbers in the address (like /doctors?page=2), Next.js 15.5 sometimes
+ * never shows the new results if there is a loading.tsx above them.
  */
-export default function Loading() {
+export function PageLoading() {
   return (
     <section className="container-page pt-8 sm:pt-12" role="status" aria-live="polite">
       <span className="sr-only">Loading page…</span>

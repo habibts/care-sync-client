@@ -1,6 +1,4 @@
-// Text and sample people for the About page.
-
-import { allDoctors, departments } from "@/data/sample-data";
+// Text for the About page.
 
 /** The problems CareSync was built to solve, each with our answer. */
 export const problems: { problem: string; answer: string }[] = [
@@ -51,7 +49,7 @@ export const clinicalStandards: { title: string; description: string }[] = [
 ];
 
 // What each adviser reviews, by department.
-const advisoryFocus: Record<string, string> = {
+export const advisoryFocus: Record<string, string> = {
   cardiology: "heart care and urgent warning signs",
   neurology: "stroke and nerve care guidance",
   pediatrics: "children's health and safety",
@@ -59,12 +57,3 @@ const advisoryFocus: Record<string, string> = {
   orthopedics: "bone, joint and recovery care",
   "general-medicine": "first visits and referrals",
 };
-
-// Sample data: the most experienced verified doctor from each department.
-// Future: GET /api/doctors?advisory=true
-export const advisoryTeam = departments.flatMap((department) => {
-  const [doctor] = allDoctors
-    .filter((d) => d.department.slug === department.slug && d.isVerifiedBadge)
-    .sort((a, b) => b.experienceYears - a.experienceYears);
-  return doctor ? [{ doctor, focus: advisoryFocus[department.slug] ?? department.name }] : [];
-});

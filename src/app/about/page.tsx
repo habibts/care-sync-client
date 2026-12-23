@@ -6,8 +6,8 @@ import { Heartbeat } from "@/components/shared/heartbeat";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Button } from "@/components/ui/button";
-import { advisoryTeam, clinicalStandards, problems } from "@/data/about";
-import { clinics } from "@/data/sample-data";
+import { advisoryFocus, clinicalStandards, problems } from "@/data/about";
+import { getClinics, getDepartments, getDoctors } from "@/lib/api";
 import { toQueryString } from "@/lib/doctor-query";
 
 export const metadata: Metadata = {
@@ -16,9 +16,20 @@ export const metadata: Metadata = {
     "CareSync's mission and vision, the healthcare advisory team, partner medical centers and the clinical standards we follow.",
 };
 
-const cities = [...new Set(clinics.map((clinic) => clinic.city))];
+export default async function AboutPage() {
+  const [departments, clinics, { doctors }] = await Promise.all([
+    getDepartments(),
+    getClinics(),
+    getDoctors({ sort: "experience", limit: 50 }),
+  ]);
+  const cities = [...new Set(clinics.map((clinic) => clinic.city))];
 
-export default function AboutPage() {
+  // The most experienced verified doctor from each department
+  const advisoryTeam = departments.flatMap(({ slug, name }) => {
+    const doctor = doctors.find((d) => d.department.slug === slug && d.isVerifiedBadge);
+    return doctor ? [{ doctor, focus: advisoryFocus[slug] ?? name }] : [];
+  });
+
   return (
     <>
       {/* The mission is the page's headline; the vision sits beside it */}

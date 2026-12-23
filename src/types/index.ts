@@ -26,8 +26,10 @@ export interface Department {
   slug: string;
   description: string;
   icon: string; // Lucide icon name, e.g. "HeartPulse"
-  doctorCount: number;
   commonConditions: string[];
+  doctorCount: number;
+  lowestFee: number | null; // in BDT, null while it has no doctors
+  cities: string[];
 }
 
 export type ConsultationMode = "in-person" | "online";
@@ -47,7 +49,7 @@ export interface DoctorSummary {
   reviewCount: number;
   isVerifiedBadge: boolean;
   modes: ConsultationMode[];
-  nextAvailable: string; // ISO date-time of the next open slot
+  nextAvailable: string | null; // ISO date-time of the next open slot, null when there is none
 }
 
 export interface Testimonial {
@@ -69,7 +71,6 @@ export interface TrustMetric {
 export interface DoctorProfile extends DoctorSummary {
   bio: string;
   languages: string[];
-  qualificationDetails: { short: string; full: string }[];
   expertise: string[];
 }
 

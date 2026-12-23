@@ -7,16 +7,11 @@ import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
 import { Button } from "@/components/ui/button";
-import { featuredDoctors } from "@/data/sample-data";
 import { formatFee, formatSlot } from "@/lib/format";
 import type { DoctorSummary } from "@/types";
 
-/**
- * Dynamic Section 1: top-rated verified specialists.
- * Uses sample data for now; later this reads GET /api/doctors/featured
- * (verified + approved doctors sorted by rating).
- */
-export function FeaturedDoctors() {
+/** Dynamic Section 1: the highest-rated doctors. */
+export function FeaturedDoctors({ doctors }: { doctors: DoctorSummary[] }) {
   return (
     <section className="container-page py-16 sm:py-24" aria-labelledby="featured-doctors-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -31,7 +26,7 @@ export function FeaturedDoctors() {
       </div>
 
       <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-        {featuredDoctors.map((doctor, index) => (
+        {doctors.map((doctor, index) => (
           <Reveal as="li" key={doctor._id} delay={(index % 3) * 90} className="min-w-0">
             <FeaturedDoctor doctor={doctor} />
           </Reveal>
@@ -87,7 +82,9 @@ function FeaturedDoctor({ doctor }: { doctor: DoctorSummary }) {
         <dl className="mt-auto flex justify-between gap-4 border-t pt-3.5 text-sm">
           <div>
             <dt className="text-muted-foreground">Next open time</dt>
-            <dd className="font-semibold">{formatSlot(doctor.nextAvailable)}</dd>
+            <dd className="font-semibold">
+              {doctor.nextAvailable ? formatSlot(doctor.nextAvailable) : "None right now"}
+            </dd>
           </div>
           <div className="text-right">
             <dt className="text-muted-foreground">Fee</dt>

@@ -17,7 +17,7 @@ export function getMyAppointments(): Appointment[] {
   return [
     {
       _id: "CS-1048",
-      doctor: doctor("doc-5"),
+      doctor: doctor("65d000000000000000000005"),
       startsAt: fromToday(1, "18:00"),
       mode: "online",
       status: "confirmed",
@@ -25,7 +25,7 @@ export function getMyAppointments(): Appointment[] {
     },
     {
       _id: "CS-1051",
-      doctor: doctor("doc-1"),
+      doctor: doctor("65d000000000000000000001"),
       startsAt: fromToday(4, "17:00"),
       mode: "in-person",
       status: "pending",
@@ -33,7 +33,7 @@ export function getMyAppointments(): Appointment[] {
     },
     {
       _id: "CS-1047",
-      doctor: doctor("doc-2"),
+      doctor: doctor("65d000000000000000000002"),
       startsAt: fromToday(9, "19:00"),
       mode: "in-person",
       status: "confirmed",
@@ -41,7 +41,7 @@ export function getMyAppointments(): Appointment[] {
     },
     {
       _id: "CS-1033",
-      doctor: doctor("doc-12"),
+      doctor: doctor("65d000000000000000000012"),
       startsAt: fromToday(-12, "16:00"),
       mode: "online",
       status: "completed",
@@ -56,7 +56,7 @@ export function getMyAppointments(): Appointment[] {
     },
     {
       _id: "CS-1029",
-      doctor: doctor("doc-11"),
+      doctor: doctor("65d000000000000000000011"),
       startsAt: fromToday(-20, "11:00"),
       mode: "in-person",
       status: "cancelled",
@@ -64,7 +64,7 @@ export function getMyAppointments(): Appointment[] {
     },
     {
       _id: "CS-1018",
-      doctor: doctor("doc-5"),
+      doctor: doctor("65d000000000000000000005"),
       startsAt: fromToday(-35, "18:00"),
       mode: "in-person",
       status: "completed",

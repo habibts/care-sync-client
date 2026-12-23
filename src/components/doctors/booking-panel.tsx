@@ -74,12 +74,28 @@ export function BookingPanel({
     });
   };
 
+  const heading = (
+    <div className="flex items-baseline justify-between gap-4 border-b pb-4">
+      <h2 className="text-xl">Book a visit</h2>
+      <p className="font-heading text-xl font-semibold tabular-nums">{formatFee(fee)}</p>
+    </div>
+  );
+
+  if (days.length === 0) {
+    return (
+      <div className="surface p-5 shadow-lift sm:p-6">
+        {heading}
+        <p className="mt-5">This doctor has no open times right now.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Please check again later, or choose another doctor.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="surface p-5 shadow-lift sm:p-6">
-      <div className="flex items-baseline justify-between gap-4 border-b pb-4">
-        <h2 className="text-xl">Book a visit</h2>
-        <p className="font-heading text-xl font-semibold tabular-nums">{formatFee(fee)}</p>
-      </div>
+      {heading}
 
       {/* 1. Consultation type */}
       <fieldset className="mt-5">

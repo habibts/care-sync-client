@@ -4,15 +4,13 @@ import { AiHelpBanner } from "@/components/shared/ai-help-banner";
 import { DepartmentTile } from "@/components/shared/department-icon";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { departments } from "@/data/sample-data";
+import type { Department } from "@/types";
 
 /**
- * Dynamic Section 2: browse doctors by medical department.
- * Uses sample data for now; later this reads GET /api/departments
- * (with a live doctor count per department).
+ * Dynamic Section 2: browse doctors by medical department, with a live doctor count.
  * Each card links to the All Doctors page, pre-filtered by that department.
  */
-export function DepartmentsSection() {
+export function DepartmentsSection({ departments }: { departments: Department[] }) {
   return (
     <section className="bg-muted py-16 sm:py-24" aria-labelledby="departments-title">
       <div className="container-page">
@@ -41,7 +39,7 @@ export function DepartmentsSection() {
                     {department.commonConditions.join(", ")}
                   </p>
                   <span className="mt-auto flex items-center gap-1.5 text-sm font-semibold text-primary">
-                    See {department.doctorCount} doctors
+                    See {department.doctorCount} {department.doctorCount === 1 ? "doctor" : "doctors"}
                     <ArrowRight
                       className="size-4 transition-transform duration-300 group-hover:translate-x-1.5"
                       aria-hidden="true"

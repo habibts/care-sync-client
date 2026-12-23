@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
-import { departments } from "@/data/sample-data";
 import { cn } from "@/lib/utils";
-import type { DoctorSummary } from "@/types";
+import type { Department, DoctorSummary } from "@/types";
 
 const tile = "size-full rounded-lg sm:rounded-xl";
 
@@ -11,10 +10,12 @@ const tile = "size-full rounded-lg sm:rounded-xl";
  * they choose a specialty for the search, and the other departments fade back.
  */
 export function DepartmentMosaic({
+  departments,
   doctors,
   selected,
   onSelect,
 }: {
+  departments: Department[];
   doctors: DoctorSummary[];
   /** A department slug, or "" for all of them. */
   selected: string;

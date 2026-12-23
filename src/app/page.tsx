@@ -3,21 +3,21 @@ import { FeaturedDoctors } from "@/components/home/featured-doctors";
 import { FeedbackSection } from "@/components/home/feedback-section";
 import { Hero } from "@/components/home/hero";
 import { HowItWorksSection } from "@/components/home/how-it-works-section";
-import { allDoctors } from "@/data/sample-data";
-
-// For the hero's board. Future: GET /api/doctors?sort=available
-const byOpenTime = [...allDoctors].sort(
-  (a, b) => Date.parse(a.nextAvailable) - Date.parse(b.nextAvailable),
-);
-const cities = [...new Set(allDoctors.map((doctor) => doctor.city))].sort();
+import { getDepartments, getDoctors } from "@/lib/api";
 
 // Home page. Each section is its own component in src/components/home.
-export default function HomePage() {
+export default async function HomePage() {
+  const [departments, byOpenTime, topRated] = await Promise.all([
+    getDepartments(),
+    getDoctors({ sort: "available", limit: 50 }),
+    getDoctors({ sort: "rating", limit: 6 }),
+  ]);
+
   return (
     <>
-      <Hero doctors={byOpenTime} cities={cities} />
-      <FeaturedDoctors />
-      <DepartmentsSection />
+      <Hero doctors={byOpenTime.doctors} departments={departments} />
+      <FeaturedDoctors doctors={topRated.doctors} />
+      <DepartmentsSection departments={departments} />
       <HowItWorksSection />
       <FeedbackSection />
     </>

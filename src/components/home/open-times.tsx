@@ -23,6 +23,12 @@ export function OpenTimes({
   doctors: DoctorSummary[];
   departmentName?: string;
 }) {
+  const cards = doctors
+    .flatMap((doctor) =>
+      doctor.nextAvailable ? [{ doctor, opensAt: doctor.nextAvailable }] : [],
+    )
+    .slice(0, CARDS);
+
   return (
     <div className="pt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
@@ -41,7 +47,7 @@ export function OpenTimes({
 
       {/* The fixed height stops the page from jumping when a search has fewer cards */}
       <div className="mt-4 xl:min-h-40">
-        {doctors.length === 0 ? (
+        {cards.length === 0 ? (
           <p className="surface p-5 text-muted-foreground">
             No open times match this search. Try another city or specialty.
           </p>
@@ -49,7 +55,7 @@ export function OpenTimes({
           <MotionConfig reducedMotion="user" transition={{ duration: 0.25, ease: "easeOut" }}>
             <ul className="grid gap-3 sm:grid-cols-2 lg:gap-4 xl:grid-cols-4">
               <AnimatePresence initial={false} mode="popLayout">
-                {doctors.slice(0, CARDS).map((doctor, index) => (
+                {cards.map(({ doctor, opensAt }, index) => (
                   <motion.li
                     key={doctor._id}
                     layout="position"
@@ -65,10 +71,10 @@ export function OpenTimes({
                     >
                       <span className="flex items-baseline justify-between gap-3 border-b pb-3">
                         <span className="font-heading text-2xl leading-none font-semibold text-primary tabular-nums">
-                          {formatTime(doctor.nextAvailable)}
+                          {formatTime(opensAt)}
                         </span>
                         <span className="text-sm text-muted-foreground">
-                          {formatShortDay(doctor.nextAvailable)}
+                          {formatShortDay(opensAt)}
                         </span>
                       </span>
                       <span className="mt-3 flex items-center gap-3">

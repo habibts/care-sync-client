@@ -1,60 +1,12 @@
-// Temporary sample data for the doctor profile page.
-// Later these come from the Express API:
-//   GET /api/doctors/:id          -> getDoctorProfile
+// Temporary sample slots and reviews for the doctor profile page. The doctor is real data
+// from the API; later these come from it too:
 //   GET /api/doctors/:id/slots    -> getSlotDays (only open/booked times, no patient details)
 //   GET /api/doctors/:id/reviews  -> getDoctorReviews
 // Everything here is fictional and generated the same way on every request,
 // so the server and the browser always show identical data.
 
-import { allDoctors, departments, testimonials } from "@/data/sample-data";
-import type { DoctorProfile, DoctorReview, DoctorSummary, SlotDay, TimeSlot } from "@/types";
-
-/** Full names for the short qualification codes doctors list. */
-const qualificationNames: Record<string, string> = {
-  MBBS: "Bachelor of Medicine, Bachelor of Surgery",
-  FCPS: "Fellow of the College of Physicians and Surgeons",
-  MD: "Doctor of Medicine",
-  MS: "Master of Surgery",
-  FACC: "Fellow of the American College of Cardiology",
-  DCH: "Diploma in Child Health",
-  DDV: "Diploma in Dermatology and Venereology",
-  CCD: "Certificate Course on Diabetology",
-  FCGP: "Fellow of the College of General Practitioners",
-};
-
-function expandQualification(short: string) {
-  // "MD (Cardiology)" -> code "MD", subject "Cardiology"
-  const [, code, subject] = short.match(/^(\w+)(?:\s*\((.+)\))?$/) ?? [];
-  const name = qualificationNames[code ?? ""];
-  if (!name) return { short, full: short };
-  return { short, full: subject ? `${name} (${subject})` : name };
-}
-
-export function getDoctorProfile(id: string): DoctorProfile | null {
-  const doctor = allDoctors.find((d) => d._id === id);
-  if (!doctor) return null;
-
-  const department = departments.find((d) => d.slug === doctor.department.slug);
-  const conditions = department?.commonConditions ?? [];
-  const modesText =
-    doctor.modes.length === 2
-      ? "in person and online by video"
-      : doctor.modes[0] === "online"
-        ? "online by video"
-        : "in person at the clinic";
-
-  return {
-    ...doctor,
-    bio:
-      `${doctor.name} is ${/^[aeiou]/i.test(doctor.specialization) ? "an" : "a"} ${doctor.specialization.toLowerCase()} with ${doctor.experienceYears} years of ` +
-      `clinical experience, currently practising at ${doctor.clinic.name} in ${doctor.city}. ` +
-      `Patients commonly book for ${conditions.slice(0, 2).join(" and ").toLowerCase() || "general check-ups"}, ` +
-      `follow-up reviews and second opinions. Consultations are available ${modesText}.`,
-    languages: ["Bangla", "English"],
-    qualificationDetails: doctor.qualifications.map(expandQualification),
-    expertise: [...conditions, ...(department ? [`${department.name} follow-up care`] : [])],
-  };
-}
+import { testimonials } from "@/data/sample-data";
+import type { DoctorReview, DoctorSummary, SlotDay, TimeSlot } from "@/types";
 
 /* ------------------------------------------------------------------ */
 /* Time slots                                                          */
@@ -92,15 +44,21 @@ const timeFormat = dhaka({ hour: "numeric", minute: "2-digit" });
  * Five days of slots starting from the doctor's next available day.
  * Times before the next available slot on the first day are left out,
  * and roughly a third of the rest are shown as already booked.
+ * An empty list means the doctor has no open times.
  */
 export function getSlotDays(doctor: DoctorSummary): SlotDay[] {
-  const firstDate = doctor.nextAvailable.slice(0, 10); // ISO strings are in +06:00 (Bangladesh)
+  if (!doctor.nextAvailable) return [];
   const firstOpen = Date.parse(doctor.nextAvailable);
+  // The same moment written in Bangladesh time, like the slots below
+  const nextAvailable = new Date(firstOpen + 6 * 60 * 60 * 1000)
+    .toISOString()
+    .replace(/\.\d+Z$/, "+06:00");
+  const firstDate = nextAvailable.slice(0, 10);
 
   return Array.from({ length: DAYS_SHOWN }, (_, index) => {
     const date = addDays(firstDate, index);
     const starts = SLOT_TIMES.map((time) => `${date}T${time}:00+06:00`);
-    if (index === 0 && !starts.includes(doctor.nextAvailable)) starts.push(doctor.nextAvailable);
+    if (index === 0 && !starts.includes(nextAvailable)) starts.push(nextAvailable);
 
     const slots: TimeSlot[] = starts
       .filter((start) => Date.parse(start) >= firstOpen)
@@ -110,7 +68,7 @@ export function getSlotDays(doctor: DoctorSummary): SlotDay[] {
         start,
         label: timeFormat.format(new Date(start)),
         // The advertised next-available slot is always open
-        isBooked: start !== doctor.nextAvailable && hash(`${doctor._id}${start}`) % 3 === 0,
+        isBooked: start !== nextAvailable && hash(`${doctor._id}${start}`) % 3 === 0,
       }));
 
     const noon = new Date(`${date}T12:00:00+06:00`);

@@ -6,17 +6,15 @@ import { BookingPanel } from "@/components/doctors/booking-panel";
 import { DepartmentIcon, departmentHue } from "@/components/shared/department-icon";
 import { Rating, Stars } from "@/components/shared/rating";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
-import {
-  getDoctorProfile,
-  getDoctorReviews,
-  getSlotDays,
-} from "@/data/sample-doctor-profile";
+import { getDoctorReviews, getSlotDays } from "@/data/sample-doctor-profile";
+import { getDoctor } from "@/lib/api";
 import { formatDate, formatFee } from "@/lib/format";
+import { qualificationFullName } from "@/lib/qualifications";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const doctor = getDoctorProfile((await params).id);
+  const doctor = await getDoctor((await params).id);
   if (!doctor) return { title: "Doctor not found" };
   return {
     title: `${doctor.name}, ${doctor.specialization}`,
@@ -25,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DoctorDetailsPage({ params }: Props) {
-  const doctor = getDoctorProfile((await params).id);
+  const doctor = await getDoctor((await params).id);
   if (!doctor) notFound(); // shows the 404 page
 
   const slotDays = getSlotDays(doctor);
@@ -150,14 +148,15 @@ export default async function DoctorDetailsPage({ params }: Props) {
 
           <ProfileSection title="Qualifications">
             <dl className="space-y-3">
-              {doctor.qualificationDetails.map((q) => (
-                <div key={q.short}>
-                  <dt className="font-semibold">{q.short}</dt>
-                  {q.full !== q.short && (
-                    <dd className="text-sm text-muted-foreground">{q.full}</dd>
-                  )}
-                </div>
-              ))}
+              {doctor.qualifications.map((short) => {
+                const fullName = qualificationFullName(short);
+                return (
+                  <div key={short}>
+                    <dt className="font-semibold">{short}</dt>
+                    {fullName && <dd className="text-sm text-muted-foreground">{fullName}</dd>}
+                  </div>
+                );
+              })}
             </dl>
           </ProfileSection>
 

@@ -6,8 +6,8 @@ import { DepartmentTile } from "@/components/shared/department-icon";
 import { PageHeader } from "@/components/shared/page-header";
 import { Reveal } from "@/components/shared/reveal";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { allDoctors, clinics, departments } from "@/data/sample-data";
 import { tabActiveClass, tabClass } from "@/components/shared/tab-styles";
+import { getClinics, getDepartments } from "@/lib/api";
 import { toQueryString } from "@/lib/doctor-query";
 import { formatFee } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,6 @@ export const metadata: Metadata = {
     "Explore CareSync's medical departments and partner clinics across Bangladesh, with consultation fees and available specialists.",
 };
 
-const cities = [...new Set(clinics.map((clinic) => clinic.city))];
-
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 export default async function ClinicsDepartmentsPage({
@@ -28,6 +26,9 @@ export default async function ClinicsDepartmentsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const [departments, clinics] = await Promise.all([getDepartments(), getClinics()]);
+  const cities = [...new Set(clinics.map((clinic) => clinic.city))];
+
   // The chosen city lives in the URL (?city=Dhaka), so the filtered list can be shared.
   // An unknown city simply shows every clinic.
   const { city } = await searchParams;
@@ -98,9 +99,7 @@ export default async function ClinicsDepartmentsPage({
 }
 
 function DepartmentCard({ department, delay }: { department: Department; delay: number }) {
-  const doctors = allDoctors.filter((doctor) => doctor.department.slug === department.slug);
-  const lowestFee = Math.min(...doctors.map((doctor) => doctor.consultationFee));
-  const doctorCities = [...new Set(doctors.map((doctor) => doctor.city))];
+  const { doctorCount, lowestFee, cities } = department;
 
   return (
     <Reveal as="li" id={department.slug} delay={delay} className="scroll-mt-20">
@@ -114,19 +113,19 @@ function DepartmentCard({ department, delay }: { department: Department; delay: 
           Common reasons: {department.commonConditions.join(", ").toLowerCase()}
         </p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t pt-4 text-sm">
-          {doctors.length > 0 && (
+          {lowestFee !== null && (
             <p>
               <span className="font-semibold">From {formatFee(lowestFee)}</span>{" "}
-              <span className="text-muted-foreground">in {doctorCities.join(", ")}</span>
+              <span className="text-muted-foreground">in {cities.join(", ")}</span>
             </p>
           )}
           {/* The link covers the whole card */}
           <Link
             href={`/doctors?department=${department.slug}`}
             className="inline-flex items-center gap-1.5 font-semibold text-primary outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
-            aria-label={`View ${plural(doctors.length, "doctor")} in ${department.name}`}
+            aria-label={`View ${plural(doctorCount, "doctor")} in ${department.name}`}
           >
-            View {plural(doctors.length, "doctor")}
+            View {plural(doctorCount, "doctor")}
             <ArrowRight
               className="size-4 transition-transform duration-300 group-hover:translate-x-1"
               aria-hidden="true"

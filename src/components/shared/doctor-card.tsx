@@ -64,7 +64,9 @@ export function DoctorCard({ doctor }: { doctor: DoctorSummary }) {
         <dl className="flex justify-between gap-4 text-sm sm:block">
           <div>
             <dt className="text-muted-foreground">Next open time</dt>
-            <dd className="font-semibold">{formatSlot(doctor.nextAvailable)}</dd>
+            <dd className="font-semibold">
+              {doctor.nextAvailable ? formatSlot(doctor.nextAvailable) : "None right now"}
+            </dd>
           </div>
           <div className="max-sm:text-right sm:mt-1">
             <dt className="text-muted-foreground sm:sr-only">Fee</dt>

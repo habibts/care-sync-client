@@ -6,8 +6,8 @@ import { Pagination } from "@/components/doctors/pagination";
 import { DoctorCard } from "@/components/shared/doctor-card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { allDoctors, departments } from "@/data/sample-data";
-import { parseDoctorQuery, queryDoctors, toQueryString } from "@/lib/doctor-query";
+import { getDepartments, getDoctors } from "@/lib/api";
+import { PAGE_SIZE, parseDoctorQuery, toQueryString } from "@/lib/doctor-query";
 
 export const metadata: Metadata = {
   title: "Find Specialists",
@@ -15,16 +15,17 @@ export const metadata: Metadata = {
     "Search verified specialists across Bangladesh by department, city, fee, rating and consultation type, then book a guaranteed slot.",
 };
 
-// Options for the filter controls. Later these come from GET /api/departments and the API.
-const departmentOptions = departments.map((d) => ({ value: d.slug, label: d.name }));
-const cityOptions = [...new Set(allDoctors.map((doctor) => doctor.city))].sort();
-
 export default async function DoctorsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = parseDoctorQuery(await searchParams);
+
+  // Options for the filter controls
+  const departments = await getDepartments();
+  const departmentOptions = departments.map((d) => ({ value: d.slug, label: d.name }));
+  const cityOptions = [...new Set(departments.flatMap((d) => d.cities))].sort();
 
   // Ignore an unknown department, and match the city regardless of letter case
   // (the home page search lets people type "dhaka" or "Dhaka").
@@ -34,7 +35,8 @@ export default async function DoctorsPage({
   if (city) query.city = city;
   const cities = query.city && !city ? [...cityOptions, query.city] : cityOptions;
 
-  const result = queryDoctors(allDoctors, query);
+  const result = await getDoctors(query);
+  const firstShown = (result.page - 1) * PAGE_SIZE + 1;
   const activeFilterCount = [
     query.search,
     query.department,
@@ -90,7 +92,7 @@ export default async function DoctorsPage({
             <p className="text-sm text-muted-foreground" aria-live="polite">
               {result.total === 0
                 ? "No doctors found"
-                : `${result.from}–${result.to} of ${result.total} ${result.total === 1 ? "doctor" : "doctors"}`}
+                : `${firstShown}–${firstShown + result.doctors.length - 1} of ${result.total} ${result.total === 1 ? "doctor" : "doctors"}`}
             </p>
             <ActiveFilters query={query} departmentName={department?.name} />
           </div>

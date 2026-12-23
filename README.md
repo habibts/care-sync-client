@@ -10,14 +10,16 @@ You need Node.js 22.18 or newer and a free MongoDB Atlas database.
 
 1. Install the packages: `npm install`
 2. Copy `.env.example` to `.env.local` and fill in your values
-3. Start the website: `npm run dev`
-4. Open http://localhost:3000
+3. Start the API in `care-sync-server`, because the doctors come from there
+4. Start the website: `npm run dev`
+5. Open http://localhost:3000
 
 ## Settings
 
 | Name | Required | What it is |
 |---|---|---|
 | `MONGODB_URI` | Yes | MongoDB Atlas connection string, where accounts and sessions are saved |
+| `NEXT_PUBLIC_API_URL` | Online only | Address of `care-sync-server`, `http://localhost:4000` if empty |
 | `BETTER_AUTH_URL` | Yes | Address of this website |
 | `BETTER_AUTH_SECRET` | Yes | Long random text that protects login sessions |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | No | Turn on "Continue with Google" |
@@ -30,7 +32,7 @@ You need Node.js 22.18 or newer and a free MongoDB Atlas database.
 | Doctor (`operator`) | Register form | `/dashboard/operator` |
 | Admin | Given by another admin, never by the register form | `/dashboard/admin` |
 
-Private pages check the session and the role on the server. The login code is in `src/lib/auth.ts`, `src/lib/session.ts` and `src/middleware.ts`.
+Private pages check the session and the role on the server. For the Express API, `/api/auth/token` gives a logged-in person a signed token (JWT) that lasts 5 minutes. The login code is in `src/lib/auth.ts`, `src/lib/session.ts` and `src/middleware.ts`.
 
 ## Commands
 
