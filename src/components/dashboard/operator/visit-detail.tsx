@@ -2,9 +2,10 @@
 
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
-import { completeVisit, updateVisit } from "@/app/actions/visits";
+import { completeVisit, saveVideoLink, updateVisit } from "@/app/actions/visits";
 import { AttachmentLink } from "@/components/dashboard/attachment-link";
 import { ConsultationForm } from "@/components/dashboard/operator/consultation-form";
+import { VideoLinkForm } from "@/components/dashboard/operator/video-link-form";
 import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -93,6 +94,20 @@ export function VisitDetail({ visit }: { visit: PatientVisit }) {
               <p className="mt-1.5 text-sm text-muted-foreground">No earlier visits on CareSync.</p>
             )}
           </section>
+        )}
+
+        {visit.mode === "online" && (status === "confirmed" || status === "in-progress") && (
+          <VideoLinkForm
+            key={visit._id}
+            videoLink={visit.videoLink}
+            isSaving={isSaving}
+            onSave={(videoLink) =>
+              save(
+                () => saveVideoLink(visit._id, videoLink),
+                videoLink ? "Video link saved" : "Video link removed",
+              )
+            }
+          />
         )}
 
         <div className="border-t pt-6">

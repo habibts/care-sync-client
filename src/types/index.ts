@@ -149,6 +149,7 @@ export interface Appointment {
   status: AppointmentStatus;
   reason: string;
   payBefore?: string; // ISO date-time; an unpaid visit is cancelled after this
+  videoLink?: string; // for online visits, once the doctor has added it
   prescription?: Prescription;
   attachment?: Attachment;
   isReviewed?: boolean;
@@ -198,6 +199,7 @@ export interface PatientVisit {
   attendance: Attendance;
   reason: string;
   symptoms: string;
+  videoLink?: string;
   history: { date: string; doctorName: string; summary: string }[];
   prescription?: Prescription;
   attachment?: Attachment;

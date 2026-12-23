@@ -19,6 +19,15 @@ export async function updateVisit(
   return result;
 }
 
+/** Adds the call link to an online visit. An empty one removes it. */
+export async function saveVideoLink(id: string, videoLink: string): Promise<ActionResult> {
+  const result = await toResult(
+    requestAsUser(`/appointments/${encodeURIComponent(id)}/video-link`, "PUT", { videoLink }),
+  );
+  revalidatePath("/dashboard/operator", "layout");
+  return result;
+}
+
 /** Saves the prescription, which completes the visit. The patient sees it straight away. */
 export async function completeVisit(
   id: string,

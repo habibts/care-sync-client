@@ -6,6 +6,7 @@ import { AttachmentLink } from "@/components/dashboard/attachment-link";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { PrintButton } from "@/components/dashboard/print-button";
+import { VideoCallButton } from "@/components/dashboard/video-call-button";
 import { ReviewForm } from "@/components/dashboard/patient/review-form";
 import { Stars } from "@/components/shared/rating";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -21,7 +22,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
   const appointment = await getMyAppointment(id);
   if (!appointment) notFound();
 
-  const { doctor, prescription, attachment, review, mode, status } = appointment;
+  const { doctor, prescription, attachment, review, mode, status, videoLink } = appointment;
   const facts = [
     ["Patient", user.name],
     ["Doctor", `${doctor.name}, ${doctor.specialization}`],
@@ -54,12 +55,25 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
           ))}
         </dl>
 
-        {status === "confirmed" && (
+        {status === "confirmed" && mode === "in-person" && (
           <p className="mt-6 rounded-lg bg-muted px-5 py-4">
-            {mode === "online"
-              ? "Your video call link will appear here 10 minutes before the start time."
-              : "Please arrive 10 minutes early and bring any earlier reports."}
+            Please arrive 10 minutes early and bring any earlier reports.
           </p>
+        )}
+        {(status === "confirmed" || status === "in-progress") && mode === "online" && (
+          <div className="mt-6 rounded-lg bg-muted px-5 py-4">
+            {videoLink ? (
+              <>
+                <p className="mb-4">Join at the start time. The call opens in a new tab.</p>
+                <VideoCallButton href={videoLink} />
+              </>
+            ) : (
+              <p>
+                {doctor.name} will add the video call link here before the visit. Please open this
+                page again shortly before the start time.
+              </p>
+            )}
+          </div>
         )}
 
         {prescription && (
