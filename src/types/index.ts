@@ -77,6 +77,12 @@ export interface DoctorProfile extends DoctorSummary {
 /** What a button or form gets back from the server */
 export type ActionResult<T = unknown> = { ok: true; data: T } | { ok: false; message: string };
 
+/** The logged-in doctor's own profile */
+export interface MyDoctorProfile extends DoctorProfile {
+  status: "pending" | "active" | "rejected" | "suspended";
+  rejectReason?: string;
+}
+
 export interface DoctorReview {
   _id: string;
   patientName: string;
@@ -118,6 +124,12 @@ export interface Prescription {
   advice: string;
 }
 
+/** A private file. Only the doctor and the patient can open its address. */
+export interface Attachment {
+  name: string;
+  url: string;
+}
+
 export interface Appointment {
   _id: string;
   doctor: DoctorSummary;
@@ -128,6 +140,7 @@ export interface Appointment {
   reason: string;
   payBefore?: string; // ISO date-time; an unpaid visit is cancelled after this
   prescription?: Prescription;
+  attachment?: Attachment;
 }
 
 export interface Payment {
@@ -158,7 +171,14 @@ export type Attendance = "waiting" | "arrived" | "no-show";
 /** One appointment as the doctor sees it, with the patient's background. */
 export interface PatientVisit {
   _id: string; // the appointment ID
-  patient: { name: string; age: number; gender: string; phone: string; healthNotes?: string };
+  /** Everything but the name is empty until the visit is paid, or if the patient left it out */
+  patient: {
+    name: string;
+    age?: number | null;
+    gender?: string | null;
+    phone?: string | null;
+    healthNotes?: string | null;
+  };
   startsAt: string; // ISO date-time
   mode: ConsultationMode;
   status: AppointmentStatus;
@@ -167,13 +187,24 @@ export interface PatientVisit {
   symptoms: string;
   history: { date: string; doctorName: string; summary: string }[];
   prescription?: Prescription;
-  attachment?: { name: string; url: string };
+  attachment?: Attachment;
 }
 
 export interface MonthlyStat {
   month: string; // "Dec"
   appointments: number;
   revenue: number; // in BDT
+}
+
+/** The numbers on the doctor's dashboard. Only paid visits count. */
+export interface DoctorNumbers {
+  totalRevenue: number; // in BDT
+  totalAppointments: number;
+  months: MonthlyStat[]; // the last six, oldest first
+  /** Reviews written on CareSync */
+  ratings: { average: number | null; count: number; stars: { stars: number; count: number }[] };
+  /** What the public profile shows, which can include earlier reviews */
+  profile: { avgRating: number; reviewCount: number };
 }
 
 /** A doctor who has signed up and is waiting for an admin to check their license. */

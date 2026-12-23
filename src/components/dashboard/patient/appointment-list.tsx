@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { bookingNumber, formatFee, formatShortDay, formatTime } from "@/lib/format";
+import { settle } from "@/lib/settle";
 import type { Appointment, AppointmentStatus } from "@/types";
 
 const views: { value: string; label: string; statuses: AppointmentStatus[]; empty: string }[] = [
@@ -82,10 +83,7 @@ function AppointmentRow({ appointment }: { appointment: Appointment }) {
   // The new list comes back together with the answer
   const cancel = () =>
     startCancelling(async () => {
-      const result = await cancelAppointment(appointment._id).catch(() => ({
-        ok: false as const,
-        message: "We couldn't reach the server. Please try again.",
-      }));
+      const result = await settle(cancelAppointment(appointment._id));
       if (result.ok) toast.success("Appointment cancelled");
       else toast.error("This appointment wasn't cancelled", { description: result.message });
     });

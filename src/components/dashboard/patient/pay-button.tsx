@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { startPayment } from "@/app/actions/payments";
 import { Button } from "@/components/ui/button";
+import { settle } from "@/lib/settle";
 
 /** Opens the Stripe page for an unpaid appointment. Card details are only entered there. */
 export function PayButton({
@@ -19,10 +20,7 @@ export function PayButton({
 
   const pay = () =>
     startOpening(async () => {
-      const result = await startPayment(appointmentId).catch(() => ({
-        ok: false as const,
-        message: "We couldn't reach the server. Please try again.",
-      }));
+      const result = await settle(startPayment(appointmentId));
       if (result.ok) window.location.assign(result.data.url);
       else toast.error("The payment page didn't open", { description: result.message });
     });

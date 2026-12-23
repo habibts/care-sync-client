@@ -1,22 +1,37 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { useOptimistic, useTransition } from "react";
+import { toast } from "sonner";
+import { completeVisit, updateVisit } from "@/app/actions/visits";
+import { AttachmentLink } from "@/components/dashboard/attachment-link";
 import { ConsultationForm } from "@/components/dashboard/operator/consultation-form";
 import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatSlot } from "@/lib/format";
-import type { PatientVisit } from "@/types";
+import { bookingNumber, formatDate, formatSlot } from "@/lib/format";
+import { settle } from "@/lib/settle";
+import type { ActionResult, Attendance, PatientVisit } from "@/types";
 
 /** Everything about one visit: background, attendance, and the consultation itself. */
-export function VisitDetail({
-  visit,
-  onUpdate,
-}: {
-  visit: PatientVisit;
-  onUpdate: (changes: Partial<PatientVisit>) => void;
-}) {
-  const { patient, status, attendance } = visit;
+export function VisitDetail({ visit }: { visit: PatientVisit }) {
+  const { patient, status } = visit;
+  const about = [patient.gender, patient.age != null && `${patient.age} years`].filter(Boolean);
+  const [isSaving, startSaving] = useTransition();
+  // Shown straight away while it's being saved, and put back if that fails
+  const [attendance, showAttendance] = useOptimistic(visit.attendance);
+
+  // The changed visit comes back together with the answer
+  const save = (change: () => Promise<ActionResult>, done?: string) =>
+    startSaving(async () => {
+      const result = await settle(change());
+      if (!result.ok) toast.error("That wasn't saved", { description: result.message });
+      else if (done) toast.success(done);
+    });
+  const mark = (value: Attendance) =>
+    save(() => {
+      showAttendance(value);
+      return updateVisit(visit._id, { attendance: value });
+    });
 
   return (
     <article className="surface animate-enter" aria-label={patient.name}>
@@ -24,9 +39,7 @@ export function VisitDetail({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl">{patient.name}</h2>
-            <p>
-              {patient.gender}, {patient.age} years
-            </p>
+            {about.length > 0 && <p>{about.join(", ")}</p>}
           </div>
           <StatusBadge status={status} />
         </div>
@@ -34,15 +47,17 @@ export function VisitDetail({
           <span className="font-medium">{formatSlot(visit.startsAt)}</span>
           <span className="text-muted-foreground">
             {" "}
-            · {visit.mode === "online" ? "Online" : "In person"} · {visit._id}
+            · {visit.mode === "online" ? "Online" : "In person"} · {bookingNumber(visit._id)}
           </span>
         </p>
-        <a
-          href={`tel:${patient.phone.replace(/[^+\d]/g, "")}`}
-          className="text-link mt-1 inline-block text-sm"
-        >
-          {patient.phone}
-        </a>
+        {patient.phone && (
+          <a
+            href={`tel:${patient.phone.replace(/[^+\d]/g, "")}`}
+            className="text-link mt-1 inline-block text-sm"
+          >
+            {patient.phone}
+          </a>
+        )}
       </header>
 
       <div className="grid gap-6 p-5 sm:p-6">
@@ -53,27 +68,32 @@ export function VisitDetail({
         )}
 
         <section aria-label="Symptoms">
-          <h3 className="text-lg">{visit.reason}</h3>
-          <p className="mt-0.5 text-pretty">{visit.symptoms}</p>
-        </section>
-
-        <section aria-label="Medical history">
-          <h3 className="text-lg">Earlier visits</h3>
-          {visit.history.length > 0 ? (
-            <ul className="mt-2 divide-y border-t text-sm">
-              {visit.history.map((entry) => (
-                <li key={entry.date} className="py-2.5">
-                  <p className="font-medium">
-                    {formatDate(entry.date)}, {entry.doctorName}
-                  </p>
-                  <p className="mt-0.5 text-muted-foreground">{entry.summary}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-1.5 text-sm text-muted-foreground">No earlier visits on CareSync.</p>
+          <h3 className="text-lg">{visit.reason || "No reason given"}</h3>
+          {visit.symptoms && (
+            <p className="mt-0.5 text-pretty whitespace-pre-line">{visit.symptoms}</p>
           )}
         </section>
+
+        {/* Before the visit is paid, the API doesn't send any history */}
+        {status !== "pending" && (
+          <section aria-label="Medical history">
+            <h3 className="text-lg">Earlier visits</h3>
+            {visit.history.length > 0 ? (
+              <ul className="mt-2 divide-y border-t text-sm">
+                {visit.history.map((entry) => (
+                  <li key={entry.date} className="py-2.5">
+                    <p className="font-medium">
+                      {formatDate(entry.date)}, {entry.doctorName}
+                    </p>
+                    <p className="mt-0.5 text-muted-foreground">{entry.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1.5 text-sm text-muted-foreground">No earlier visits on CareSync.</p>
+            )}
+          </section>
+        )}
 
         <div className="border-t pt-6">
           {status === "pending" && (
@@ -90,7 +110,8 @@ export function VisitDetail({
                   variant={attendance === "arrived" ? "secondary" : "outline"}
                   size="lg"
                   aria-pressed={attendance === "arrived"}
-                  onClick={() => onUpdate({ attendance: "arrived" })}
+                  disabled={isSaving}
+                  onClick={() => mark("arrived")}
                 >
                   Arrived
                 </Button>
@@ -98,7 +119,8 @@ export function VisitDetail({
                   variant={attendance === "no-show" ? "secondary" : "outline"}
                   size="lg"
                   aria-pressed={attendance === "no-show"}
-                  onClick={() => onUpdate({ attendance: "no-show" })}
+                  disabled={isSaving}
+                  onClick={() => mark("no-show")}
                 >
                   Didn&apos;t come
                 </Button>
@@ -106,8 +128,8 @@ export function VisitDetail({
               <Button
                 size="lg"
                 className="mt-5"
-                disabled={attendance !== "arrived"}
-                onClick={() => onUpdate({ status: "in-progress" })}
+                disabled={isSaving || attendance !== "arrived"}
+                onClick={() => save(() => updateVisit(visit._id, { status: "in-progress" }))}
               >
                 Start consultation
               </Button>
@@ -122,7 +144,10 @@ export function VisitDetail({
           {status === "in-progress" && (
             <ConsultationForm
               visitId={visit._id}
-              onComplete={(result) => onUpdate({ ...result, status: "completed" })}
+              isSaving={isSaving}
+              onComplete={(prescription, file) =>
+                save(() => completeVisit(visit._id, prescription, file), "Consultation completed")
+              }
             />
           )}
 
@@ -130,14 +155,7 @@ export function VisitDetail({
             <section aria-label="Prescription">
               <h3 className="mb-3 text-lg">Prescription</h3>
               <PrescriptionView prescription={visit.prescription} />
-              {visit.attachment && (
-                <Button variant="outline" size="lg" className="mt-5 max-w-full" asChild>
-                  <a href={visit.attachment.url} download={visit.attachment.name}>
-                    <Download aria-hidden="true" />
-                    <span className="truncate">{visit.attachment.name}</span>
-                  </a>
-                </Button>
-              )}
+              {visit.attachment && <AttachmentLink attachment={visit.attachment} />}
             </section>
           )}
         </div>

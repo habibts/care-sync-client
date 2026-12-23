@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { authClient } from "@/lib/auth-client";
 import { formatFee, formatShortDay, formatTime } from "@/lib/format";
+import { settle } from "@/lib/settle";
 import { groupByDay } from "@/lib/slots";
 import { cn } from "@/lib/utils";
 import type { ConsultationMode, DoctorSlot } from "@/types";
@@ -60,10 +61,10 @@ export function BookingPanel({
   }, []);
 
   const days = groupByDay(slots.filter((slot) => slot.mode === mode));
-  const hasOpenTime = (day: (typeof days)[number]) => day.slots.some((slot) => !slot.isBooked);
+  const hasOpenTime = (day: (typeof days)[number]) => day.items.some((slot) => !slot.isBooked);
   // Until a day is chosen, show the first one with an open time
   const day = days.find((option) => option.date === date) ?? days.find(hasOpenTime) ?? days[0];
-  const selectedSlot = day?.slots.find((slot) => slot._id === slotId && !slot.isBooked);
+  const selectedSlot = day?.items.find((slot) => slot._id === slotId && !slot.isBooked);
 
   const book = () => {
     if (!selectedSlot) return;
@@ -86,8 +87,8 @@ export function BookingPanel({
     }
 
     startBooking(async () => {
-      const result = await bookAppointment({ slotId: selectedSlot._id, startsAt, reason, symptoms }).catch(
-        () => ({ ok: false as const, message: "We couldn't reach the server. Please try again." }),
+      const result = await settle(
+        bookAppointment({ slotId: selectedSlot._id, startsAt, reason, symptoms }),
       );
       if (!result.ok) {
         setSlotId(null);
@@ -166,14 +167,14 @@ export function BookingPanel({
           >
             {days.map((option) => {
               const selected = option === day;
-              const open = option.slots.filter((slot) => !slot.isBooked).length;
-              const [weekday, number] = formatShortDay(option.slots[0].startsAt).split(/,? /);
+              const open = option.items.filter((slot) => !slot.isBooked).length;
+              const [weekday, number] = formatShortDay(option.items[0].startsAt).split(/,? /);
               return (
                 <button
                   key={option.date}
                   type="button"
                   aria-pressed={selected}
-                  aria-label={`${formatShortDay(option.slots[0].startsAt)}, ${open} open ${open === 1 ? "slot" : "slots"}`}
+                  aria-label={`${formatShortDay(option.items[0].startsAt)}, ${open} open ${open === 1 ? "slot" : "slots"}`}
                   onClick={() => {
                     setDate(option.date);
                     setSlotId(null);
@@ -202,7 +203,7 @@ export function BookingPanel({
         </legend>
         {day && hasOpenTime(day) ? (
           <div className="mt-2 grid grid-cols-3 gap-2">
-            {day.slots.map((slot) => {
+            {day.items.map((slot) => {
               const selected = slot === selectedSlot;
               const label = formatTime(slot.startsAt);
               return (

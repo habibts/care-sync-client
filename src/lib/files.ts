@@ -4,7 +4,7 @@ export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const PHOTO_MAX_MB = 2;
 
 export const DOCUMENT_TYPES = ["application/pdf", "image/jpeg", "image/png"];
-export const DOCUMENT_MAX_MB = 5;
+export const DOCUMENT_MAX_MB = 4; // Vercel refuses requests above 4.5 MB
 
 const isTooBig = (file: File, maxMb: number) => file.size > maxMb * 1024 * 1024;
 

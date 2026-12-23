@@ -7,19 +7,23 @@ import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { PatientVisit, Prescription } from "@/types";
+import type { Prescription } from "@/types";
 
+// The API has the same limits
 const NOTES_LIMIT = 1000;
+const MEDICINE_LIMIT = 20;
 
 type Row = Prescription["medicines"][number] & { key: number };
 
 /** The prescription, notes and file a doctor writes during a consultation. */
 export function ConsultationForm({
   visitId,
+  isSaving,
   onComplete,
 }: {
   visitId: string;
-  onComplete: (result: Pick<PatientVisit, "prescription" | "attachment">) => void;
+  isSaving: boolean;
+  onComplete: (prescription: Prescription, file?: File) => void;
 }) {
   const nextKey = useRef(1);
   const [rows, setRows] = useState<Row[]>([{ key: 0, name: "", dosage: "", duration: "" }]);
@@ -49,17 +53,12 @@ export function ConsultationForm({
     if (found.medicines) return;
     if (found.advice) return document.getElementById(adviceId)?.focus();
 
-    onComplete({
-      prescription: {
-        medicines: used.map(({ name, dosage, duration }) => ({
-          name: name.trim(),
-          dosage: dosage.trim(),
-          duration: duration.trim(),
-        })),
-        advice: advice.trim(),
-      },
-      attachment: file && { name: file.name, url: URL.createObjectURL(file) },
-    });
+    const medicines = used.map(({ name, dosage, duration }) => ({
+      name: name.trim(),
+      dosage: dosage.trim(),
+      duration: duration.trim(),
+    }));
+    onComplete({ medicines, advice: advice.trim() }, file);
   }
 
   return (
@@ -74,6 +73,7 @@ export function ConsultationForm({
             >
               <Input
                 value={row.name}
+                maxLength={120}
                 onChange={(event) => updateRow(row.key, "name", event.target.value)}
                 placeholder="Medicine and strength"
                 aria-label={`Medicine ${index + 1} name`}
@@ -81,6 +81,7 @@ export function ConsultationForm({
               />
               <Input
                 value={row.dosage}
+                maxLength={120}
                 onChange={(event) => updateRow(row.key, "dosage", event.target.value)}
                 placeholder="Dosage"
                 aria-label={`Medicine ${index + 1} dosage`}
@@ -88,6 +89,7 @@ export function ConsultationForm({
               />
               <Input
                 value={row.duration}
+                maxLength={120}
                 onChange={(event) => updateRow(row.key, "duration", event.target.value)}
                 placeholder="Duration"
                 aria-label={`Medicine ${index + 1} duration`}
@@ -115,6 +117,7 @@ export function ConsultationForm({
           type="button"
           variant="outline"
           className="mt-3"
+          disabled={rows.length >= MEDICINE_LIMIT}
           onClick={() =>
             setRows((current) => [
               ...current,
@@ -143,8 +146,8 @@ export function ConsultationForm({
 
       <DocumentPicker label="Attach a file" file={file} onChange={setFile} />
 
-      <Button type="submit" size="lg" className="justify-self-start">
-        Issue prescription and complete
+      <Button type="submit" size="lg" className="justify-self-start" disabled={isSaving}>
+        {isSaving ? "Saving…" : "Issue prescription and complete"}
       </Button>
     </form>
   );

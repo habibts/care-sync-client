@@ -62,3 +62,17 @@ export function formatLongDay(iso: string) {
     new Date(iso).toLocaleDateString("en-GB", { ...options, timeZone: "Asia/Dhaka" });
   return `${part({ weekday: "long" })}, ${part({ day: "numeric", month: "long" })}`;
 }
+
+/** ISO date-time -> "2026-12-22", the day in Bangladesh. For grouping and for date fields. */
+export function toDateKey(iso: string) {
+  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+}
+
+/** ISO date-time -> "16:30", in Bangladesh time. For time fields. */
+export function toTimeKey(iso: string) {
+  return new Date(iso).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Dhaka",
+  });
+}

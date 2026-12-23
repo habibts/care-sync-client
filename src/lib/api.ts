@@ -11,9 +11,13 @@ import type {
   Appointment,
   Clinic,
   Department,
+  DoctorNumbers,
   DoctorProfile,
+  DoctorReview,
   DoctorSlot,
   DoctorSummary,
+  MyDoctorProfile,
+  PatientVisit,
   Payment,
   PaymentStatus,
 } from "@/types";
@@ -41,10 +45,17 @@ interface ApiAnswer<T> {
   meta?: PageMeta;
 }
 
-async function request<T>(path: string, options: RequestInit): Promise<ApiAnswer<T>> {
+const NORMAL_WAIT = 10_000;
+const FILE_WAIT = 45_000; // files are larger, and a slow connection must not break them
+
+async function request<T>(
+  path: string,
+  options: RequestInit,
+  longestWait = NORMAL_WAIT,
+): Promise<ApiAnswer<T>> {
   const response = await fetch(`${API_URL}/api${path}`, {
     ...options,
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(longestWait),
   }).catch((cause) => {
     throw new Error(`No answer from the API at ${API_URL}. Is care-sync-server running?`, { cause });
   });
@@ -81,6 +92,36 @@ export async function requestAsUser<T>(path: string, method = "GET", body?: unkn
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
+}
+
+/** Sends one file as the logged-in person. The API reads its bytes and checks what it really is. */
+export async function uploadAsUser<T>(path: string, file: File) {
+  const options: RequestInit = {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${await getToken()}`,
+      "Content-Type": file.type,
+      "X-File-Name": encodeURIComponent(file.name),
+    },
+    body: file,
+    cache: "no-store",
+  };
+  return request<T>(path, options, FILE_WAIT);
+}
+
+/** A private file for the logged-in person, or null if they can't open it */
+export async function openDocument(id: string) {
+  try {
+    const response = await fetch(`${API_URL}/api/documents/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Bearer ${await getToken()}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(FILE_WAIT),
+    });
+    return response.ok ? response : null;
+  } catch (error) {
+    if (error instanceof ApiRequestError) return null; // not logged in
+    throw error;
+  }
 }
 
 /** For buttons and forms: runs a change and says what went wrong, instead of an error page. */
@@ -127,6 +168,10 @@ export const getDoctor = cache((id: string) =>
 export const getDoctorSlots = async (id: string) =>
   (await get<DoctorSlot[]>(`/doctors/${encodeURIComponent(id)}/slots`)).data;
 
+/** The newest reviews patients wrote on CareSync */
+export const getDoctorReviews = async (id: string) =>
+  (await get<DoctorReview[]>(`/doctors/${encodeURIComponent(id)}/reviews`)).data;
+
 /* The logged-in patient's own data */
 
 /** Coming visits first (soonest on top), then earlier ones (newest on top) */
@@ -162,3 +207,29 @@ export async function confirmPayment(sessionId: string) {
     return "unknown";
   }
 }
+
+/* The logged-in doctor's own data. The API only answers doctors an admin has approved. */
+
+/** null until they have sent their application */
+export const getMyDoctorProfile = cache(
+  async () => (await requestAsUser<MyDoctorProfile | null>("/doctor-profile")).data,
+);
+
+/**
+ * For the doctor's pages: null means they aren't approved (yet). The layout then says why,
+ * so the page only has to show nothing.
+ */
+export async function getApprovedDoctor() {
+  const profile = await getMyDoctorProfile();
+  return profile?.status === "active" ? profile : null;
+}
+
+/** Everyone from today on, soonest first, and earlier visits that aren't finished */
+export const getMyPatients = async () =>
+  (await requestAsUser<PatientVisit[]>("/appointments/doctor")).data;
+
+/** Slots that aren't over yet, soonest first */
+export const getMySlots = async () => (await requestAsUser<DoctorSlot[]>("/slots")).data;
+
+export const getMyNumbers = async () =>
+  (await requestAsUser<DoctorNumbers>("/analytics/operator")).data;

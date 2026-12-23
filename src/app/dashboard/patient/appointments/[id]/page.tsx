@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { AttachmentLink } from "@/components/dashboard/attachment-link";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { PrintButton } from "@/components/dashboard/print-button";
@@ -18,7 +19,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
   const appointment = await getMyAppointment(id);
   if (!appointment) notFound();
 
-  const { doctor, prescription, mode, status } = appointment;
+  const { doctor, prescription, attachment, mode, status } = appointment;
   const facts = [
     ["Patient", user.name],
     ["Doctor", `${doctor.name}, ${doctor.specialization}`],
@@ -66,6 +67,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
             </h2>
             <div className="mt-4">
               <PrescriptionView prescription={prescription} />
+              {attachment && <AttachmentLink attachment={attachment} />}
             </div>
           </section>
         )}
