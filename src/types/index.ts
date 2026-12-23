@@ -65,9 +65,12 @@ export interface FeaturedReview {
   department: string;
 }
 
-export interface TrustMetric {
-  value: string;
-  label: string;
+/** The whole platform in numbers, for visitors */
+export interface PublicNumbers {
+  consultations: number; // completed ones
+  verifiedDoctors: number;
+  clinics: number;
+  satisfaction: number | null; // the share of 4 and 5 star reviews, null without reviews
 }
 
 /** Everything shown on a doctor's profile page (summary fields + details). */

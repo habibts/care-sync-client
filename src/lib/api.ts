@@ -5,6 +5,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { auth } from "@/lib/auth";
+import { API_URL } from "@/lib/constants";
 import { toApiParams, type DoctorQuery } from "@/lib/doctor-query";
 import type {
   ActionResult,
@@ -28,11 +29,10 @@ import type {
   PatientVisit,
   Payment,
   PaymentStatus,
+  PublicNumbers,
   SessionUser,
   UserProfile,
 } from "@/types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
 interface PageMeta {
   page: number;
@@ -188,6 +188,10 @@ export const getDoctorReviews = async (id: string) =>
 /** The newest good reviews of any doctor */
 export const getFeaturedReviews = async () =>
   (await get<FeaturedReview[]>("/reviews/featured", FIVE_MINUTES)).data;
+
+/** The platform's real totals, for the homepage */
+export const getPublicNumbers = async () =>
+  (await get<PublicNumbers>("/analytics/public", FIVE_MINUTES)).data;
 
 /** The logged-in person's account. Details they haven't filled in are "". */
 export async function getMyAccount(): Promise<UserProfile> {

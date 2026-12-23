@@ -4,7 +4,7 @@
 // Doctors, clinics and patients here are fictional.
 
 import { fromToday } from "@/data/from-today";
-import type { Department, DoctorSummary, TrustMetric } from "@/types";
+import type { Department, DoctorSummary } from "@/types";
 
 // The public pages read doctors and departments from the API. These copies are only for the
 // dashboards and the AI assistant until they are connected too. The doctors have the same
@@ -305,12 +305,4 @@ export const allDoctors: DoctorSummary[] = [
     modes: ["in-person"],
     nextAvailable: fromToday(5, "16:00"),
   },
-];
-
-// Future: GET /api/analytics/public (real counts from the database)
-export const trustMetrics: TrustMetric[] = [
-  { value: "10,000+", label: "Consultations completed" },
-  { value: "98.4%", label: "Patient satisfaction" },
-  { value: "150+", label: "Verified specialists" },
-  { value: "35", label: "Partner clinics" },
 ];
