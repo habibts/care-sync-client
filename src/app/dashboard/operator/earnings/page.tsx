@@ -64,7 +64,7 @@ export default async function EarningsPage() {
                   {reviews.slice(0, 3).map((review) => (
                     <li key={review._id}>
                       <Stars rating={review.rating} />
-                      <p className="mt-1.5 text-pretty">{review.comment}</p>
+                      <p className="mt-1.5 text-pretty wrap-anywhere">{review.comment}</p>
                       <p className="mt-1 text-sm text-muted-foreground">
                         {review.patientName}, {formatDate(review.date)}
                       </p>

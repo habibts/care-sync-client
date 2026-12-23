@@ -6,9 +6,11 @@ import { AttachmentLink } from "@/components/dashboard/attachment-link";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
 import { PrescriptionView } from "@/components/dashboard/prescription-view";
 import { PrintButton } from "@/components/dashboard/print-button";
+import { ReviewForm } from "@/components/dashboard/patient/review-form";
+import { Stars } from "@/components/shared/rating";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { getMyAppointment } from "@/lib/api";
-import { bookingNumber, formatFee, formatSlot } from "@/lib/format";
+import { bookingNumber, formatDate, formatFee, formatSlot } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Appointment Details" };
@@ -19,7 +21,7 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
   const appointment = await getMyAppointment(id);
   if (!appointment) notFound();
 
-  const { doctor, prescription, attachment, mode, status } = appointment;
+  const { doctor, prescription, attachment, review, mode, status } = appointment;
   const facts = [
     ["Patient", user.name],
     ["Doctor", `${doctor.name}, ${doctor.specialization}`],
@@ -72,6 +74,34 @@ export default async function AppointmentPage({ params }: { params: Promise<{ id
           </section>
         )}
       </div>
+
+      {status === "completed" && (
+        <section
+          id="review"
+          aria-labelledby="review-title"
+          className="surface mt-6 animate-enter scroll-mt-20 p-5 sm:p-7 print:hidden"
+        >
+          <h2 id="review-title" className="text-2xl">
+            {review ? "Your review" : "How was your visit?"}
+          </h2>
+          <div className="mt-4">
+            {review ? (
+              <>
+                <Stars rating={review.rating} />
+                <p className="mt-2 max-w-prose text-pretty wrap-anywhere">{review.comment}</p>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  {formatDate(review.createdAt)}.{" "}
+                  <Link href={`/doctors/${doctor._id}#reviews`} className="text-link">
+                    See it on {doctor.name}&apos;s page
+                  </Link>
+                </p>
+              </>
+            ) : (
+              <ReviewForm appointmentId={appointment._id} doctorName={doctor.name} />
+            )}
+          </div>
+        </section>
+      )}
     </>
   );
 }

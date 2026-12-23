@@ -132,6 +132,16 @@ function AppointmentRow({ appointment }: { appointment: Appointment }) {
               </Link>
             </Button>
           )}
+          {status === "completed" && !appointment.isReviewed && (
+            <Button variant="outline" asChild>
+              <Link
+                href={`/dashboard/patient/appointments/${appointment._id}#review`}
+                aria-label={`Write a review of ${doctor.name}`}
+              >
+                Write a review
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 

@@ -88,7 +88,7 @@ export interface DoctorReview {
   patientName: string;
   rating: number;
   comment: string;
-  date: string; // ISO date
+  date: string; // ISO date-time
   mode: ConsultationMode;
 }
 
@@ -141,6 +141,9 @@ export interface Appointment {
   payBefore?: string; // ISO date-time; an unpaid visit is cancelled after this
   prescription?: Prescription;
   attachment?: Attachment;
+  isReviewed?: boolean;
+  /** What the patient wrote. Only sent with a single appointment. */
+  review?: { rating: number; comment: string; createdAt: string } | null;
 }
 
 export interface Payment {

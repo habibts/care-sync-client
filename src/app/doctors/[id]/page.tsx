@@ -6,8 +6,7 @@ import { DepartmentIcon, departmentHue } from "@/components/shared/department-ic
 import { DoctorPhoto } from "@/components/shared/doctor-photo";
 import { Rating, Stars } from "@/components/shared/rating";
 import { VerifiedBadge } from "@/components/shared/verified-badge";
-import { getDoctorReviews } from "@/data/sample-doctor-profile";
-import { getDoctor, getDoctorSlots } from "@/lib/api";
+import { getDoctor, getDoctorReviews, getDoctorSlots } from "@/lib/api";
 import { formatDate, formatFee } from "@/lib/format";
 import { qualificationFullName } from "@/lib/qualifications";
 
@@ -26,8 +25,10 @@ export default async function DoctorDetailsPage({ params }: Props) {
   const doctor = await getDoctor((await params).id);
   if (!doctor) notFound(); // shows the 404 page
 
-  const slots = await getDoctorSlots(doctor._id);
-  const reviews = getDoctorReviews(doctor);
+  const [slots, reviews] = await Promise.all([
+    getDoctorSlots(doctor._id),
+    getDoctorReviews(doctor._id),
+  ]);
 
   const facts = [
     { label: "Practising for", value: `${doctor.experienceYears} years` },
@@ -172,15 +173,16 @@ export default async function DoctorDetailsPage({ params }: Props) {
             <p className="text-sm text-muted-foreground">
               Only patients with a completed appointment can leave a review.
             </p>
-            <ul className="mt-5 space-y-7">
+            {reviews.length === 0 && <p className="mt-4">No one has written a review here yet.</p>}
+            <ul className="mt-5 space-y-7 empty:hidden">
               {reviews.map((review) => (
                 <li key={review._id}>
                   <Stars rating={review.rating} />
-                  <p className="mt-2 text-pretty">{review.comment}</p>
+                  <p className="mt-2 text-pretty wrap-anywhere">{review.comment}</p>
                   <p className="mt-1.5 text-sm text-muted-foreground">
                     <span className="font-medium text-foreground">{review.patientName}</span>,{" "}
                     {review.mode === "online" ? "online" : "in-person"} consultation,{" "}
-                    {formatDate(`${review.date}T12:00:00+06:00`)}
+                    {formatDate(review.date)}
                   </p>
                 </li>
               ))}
