@@ -17,7 +17,7 @@ export function AssistantSuggestion({
       <p>
         Suggested department: <strong className="font-semibold">{department.name}</strong>
       </p>
-      <ul className="mt-2 divide-y border-y">
+      <ul className="mt-2 divide-y border-y empty:hidden">
         {doctors.map((doctor) => (
           <li key={doctor._id}>
             <Link

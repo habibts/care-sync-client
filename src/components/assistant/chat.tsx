@@ -6,13 +6,28 @@ import { toast } from "sonner";
 import { AssistantSuggestion } from "@/components/assistant/assistant-suggestion";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { askAssistant, suggestedQuestions } from "@/data/sample-assistant";
 import { siteConfig } from "@/lib/constants";
+import { postPublic } from "@/lib/public-api";
 import type { AssistantReply } from "@/types";
 
 type Message = { role: "user"; text: string } | { role: "assistant"; reply: AssistantReply };
 
+const suggestedQuestions = [
+  "I get bad headaches a few times a week",
+  "My child has had a fever since yesterday",
+  "My lower back hurts when I sit",
+  "I have an itchy rash on my arm",
+];
+
 const MESSAGE_LIMIT = 500;
+const LONGEST_WAIT = 35_000; // the server itself waits up to 25 seconds for the AI
+const REMEMBERED = 10; // earlier messages the assistant gets to read, the most the API accepts
+
+const toHistory = (messages: Message[]) =>
+  messages.slice(-REMEMBERED).map((message) => ({
+    role: message.role,
+    text: message.role === "user" ? message.text : message.reply.text,
+  }));
 
 // Keeps the conversation while the person looks at a doctor's page and comes back.
 // It lives in memory only: a refresh clears it and nothing is stored on the device.
@@ -48,16 +63,19 @@ export function Chat() {
     setIsThinking(true);
     inputRef.current?.focus();
 
-    try {
-      const reply = await askAssistant(question);
-      if (chat !== chatNumber.current) return;
-      setMessages((current) => [...current, { role: "assistant", reply }]);
-    } catch {
-      if (chat !== chatNumber.current) return;
+    const result = await postPublic<AssistantReply>(
+      "/ai/chat",
+      { message: question, history: toHistory(previous) },
+      LONGEST_WAIT,
+    );
+    if (chat !== chatNumber.current) return;
+    if (result.ok) {
+      setMessages((current) => [...current, { role: "assistant", reply: result.data }]);
+    } else {
       // Give the question back so it doesn't have to be typed again.
       setMessages(previous);
       setInput(question);
-      toast.error("The assistant couldn't answer. Please try again.");
+      toast.error(result.message);
     }
     setIsThinking(false);
   }
@@ -78,8 +96,6 @@ export function Chat() {
       <header className="flex min-h-16 items-center gap-3 border-b px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
           <p className="truncate font-heading text-lg leading-tight font-semibold">CareSync Assistant</p>
-          {/* TODO (AI step): remove this line once Gemini is connected */}
-          <p className="truncate text-xs text-muted-foreground">Preview: sample replies</p>
         </div>
         {messages.length > 0 && (
           <Button variant="outline" size="sm" onClick={startNewChat}>
@@ -182,7 +198,8 @@ export function Chat() {
           </Button>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Guidance only, not a diagnosis. It doesn&apos;t replace a doctor.
+          Guidance only, not a diagnosis. It doesn&apos;t replace a doctor. Google&apos;s Gemini AI
+          writes the replies, so leave out names and phone numbers.
         </p>
       </form>
     </section>
