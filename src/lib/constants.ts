@@ -15,7 +15,7 @@ export const siteConfig = {
 } as const;
 
 /** Address of our Express server (care-sync-server) */
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/+$/, "");
 
 /** Navbar links, in the order the assignment lists them */
 // shortLabel is shown in the navbar on medium-wide screens (1024–1279px)

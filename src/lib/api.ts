@@ -55,7 +55,7 @@ interface ApiAnswer<T> {
   meta?: PageMeta;
 }
 
-const NORMAL_WAIT = 10_000;
+const NORMAL_WAIT = 25_000; // online, the API may have to wake up first
 const FILE_WAIT = 45_000; // files are larger, and a slow connection must not break them
 
 async function request<T>(
