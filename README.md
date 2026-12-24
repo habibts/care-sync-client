@@ -2,9 +2,9 @@
 
 Website for CareSync, a telehealth and specialist booking platform. Patients find doctors and book visits, doctors manage their schedule, and admins run the platform.
 
-**Live site:** not online yet
+**Live site:** https://care-sync-client-ruddy.vercel.app
 
-**API:** [care-sync-server](https://github.com/habibts/care-sync-server)
+**API:** https://care-sync-server-beta.vercel.app/api/health ([code](https://github.com/habibts/care-sync-server))
 
 ## Test logins
 
