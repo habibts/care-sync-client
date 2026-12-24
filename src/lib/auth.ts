@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { jwt } from "better-auth/plugins/jwt";
-import { mongoClient } from "@/lib/mongodb";
+import { connectDatabase, mongoClient } from "@/lib/mongodb";
 import { isHttpsUrl, isStrongPassword } from "@/lib/validation";
 import type { Role } from "@/types";
 
@@ -57,8 +57,10 @@ export const auth = betterAuth({
   ],
 
   hooks: {
-    // The forms check these too, but anyone can send a request without using the form
     before: createAuthMiddleware(async ({ path, body }) => {
+      await connectDatabase();
+
+      // The forms check these too, but anyone can send a request without using the form
       if (path === "/sign-up/email") {
         // Admins are only made by another admin
         if (body?.role !== undefined && body.role !== "patient" && body.role !== "operator") {

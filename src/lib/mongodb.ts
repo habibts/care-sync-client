@@ -13,3 +13,9 @@ const store = globalThis as typeof globalThis & { mongoClient?: MongoClient };
 export const mongoClient = (store.mongoClient ??= new MongoClient(uri, {
   serverSelectionTimeoutMS: 8000,
 }));
+
+/**
+ * Makes sure there is a working connection. Online, the website is paused between visits,
+ * which can break off the first connection. The driver doesn't open a new one by itself then.
+ */
+export const connectDatabase = () => mongoClient.connect().catch(() => mongoClient.connect());
