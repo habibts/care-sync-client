@@ -11,7 +11,7 @@ export function middleware(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl;
   const login = new URL("/login", request.url);
-  if (pathname !== "/dashboard") login.searchParams.set("redirect", pathname + search);
+  login.searchParams.set("redirect", pathname + search);
   return NextResponse.redirect(login);
 }
 

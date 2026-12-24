@@ -33,13 +33,14 @@ export function UserMenu({ user }: { user: SessionUser }) {
   const appointments = appointmentsLink[user.role];
 
   async function handleLogout() {
+    // Everyone may see the homepage, so it can open while the logout is still running
+    router.push("/");
     const { error } = await authClient.signOut();
     if (error) {
       toast.error("We couldn't log you out. Please try again.");
       return;
     }
     toast.success("You have been logged out safely.");
-    router.push("/");
     router.refresh();
   }
 

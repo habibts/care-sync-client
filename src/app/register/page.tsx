@@ -17,18 +17,21 @@ export default async function RegisterPage({
 }) {
   const params = await searchParams;
   const redirect = safeRedirect(params.redirect);
-  const destination = redirect ?? "/dashboard";
   // "Join as a doctor" links here with ?role=operator
   const defaultRole = params.role === "operator" ? "operator" : "patient";
 
   return (
     <AuthShell title="Create your account" description="It's free, and it takes about a minute.">
-      <GoogleButton redirect={destination} />
+      <GoogleButton redirect={redirect ?? "/"} />
       <p className="-mt-2 mb-6 text-sm text-muted-foreground">
         Google makes a patient account. Doctors, please fill in the form.
       </p>
       {/* key: start again with the right role if the link changes while the page is open */}
-      <RegisterForm key={defaultRole} defaultRole={defaultRole} redirect={destination} />
+      <RegisterForm
+        key={defaultRole}
+        defaultRole={defaultRole}
+        redirect={redirect ?? "/dashboard"}
+      />
       <p className="mt-7 text-muted-foreground">
         Already have an account?{" "}
         <Link

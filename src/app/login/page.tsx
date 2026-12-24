@@ -17,7 +17,7 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const redirect = safeRedirect(params.redirect);
-  const destination = redirect ?? "/dashboard";
+  const destination = redirect ?? "/";
   // Someone who came from a doctor's page was in the middle of booking.
   const isBooking = redirect?.startsWith("/doctors/");
 
