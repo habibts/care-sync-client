@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Anek_Bangla, Source_Sans_3 } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { PageContent } from "@/components/layout/page-content";
 import { PageProgress } from "@/components/layout/page-progress";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -40,7 +41,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <PageProgress />
             </Suspense>
             <Navbar />
-            <main className="flex-1">{children}</main>
+            <main className="flex-1">
+              <PageContent>{children}</PageContent>
+            </main>
             <Footer />
             <Toaster position="top-center" />
           </TooltipProvider>

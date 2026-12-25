@@ -1,4 +1,5 @@
 import { DashboardNav, type DashboardLink } from "@/components/dashboard/dashboard-nav";
+import { PageContent } from "@/components/layout/page-content";
 
 /** Layout shared by the patient, doctor and admin dashboards: menu on the left, page on the right. */
 export function DashboardShell({
@@ -18,7 +19,9 @@ export function DashboardShell({
         </p>
         <DashboardNav links={links} />
       </div>
-      <div className="min-w-0">{children}</div>
+      <div className="min-w-0">
+        <PageContent>{children}</PageContent>
+      </div>
     </div>
   );
 }
