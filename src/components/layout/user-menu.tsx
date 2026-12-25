@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, LayoutDashboard, LogOut, UserRoundCog } from "lucide-react";
 import { toast } from "sonner";
+import { startPageProgress } from "@/components/layout/page-progress";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -34,6 +35,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
 
   async function handleLogout() {
     // Everyone may see the homepage, so it can open while the logout is still running
+    startPageProgress("/");
     router.push("/");
     const { error } = await authClient.signOut();
     if (error) {

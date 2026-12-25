@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { startPageProgress } from "@/components/layout/page-progress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,7 +46,9 @@ export function HeroSearch({
     if (department) params.set("department", department);
     if (city.trim()) params.set("city", city.trim());
     const query = params.toString();
-    router.push(query ? `/doctors?${query}` : "/doctors");
+    const results = query ? `/doctors?${query}` : "/doctors";
+    startPageProgress(results);
+    router.push(results);
   }
 
   return (

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PasswordInput } from "@/components/auth/password-input";
+import { startPageProgress } from "@/components/layout/page-progress";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,9 @@ export function LoginForm({ redirect }: { redirect: string }) {
       return;
     }
     toast.success(`Welcome back, ${data.user.name}`);
-    router.replace(pageAfterLogin(redirect, data.user.role as Role));
+    const nextPage = pageAfterLogin(redirect, data.user.role as Role);
+    startPageProgress(nextPage);
+    router.replace(nextPage);
     router.refresh();
   }
 

@@ -8,6 +8,7 @@ import { saveLicense, savePhoto } from "@/app/actions/uploads";
 import { PasswordInput } from "@/components/auth/password-input";
 import { ChoiceCards } from "@/components/shared/choice-cards";
 import { DocumentPicker } from "@/components/shared/document-picker";
+import { startPageProgress } from "@/components/layout/page-progress";
 import { FormField } from "@/components/shared/form-field";
 import { PhotoField } from "@/components/shared/photo-field";
 import { Button } from "@/components/ui/button";
@@ -91,7 +92,9 @@ export function RegisterForm({
           ? `Your ${failed.join(" and ")} couldn't be saved. You can add ${failed.length > 1 ? "them" : "it"} later.`
           : undefined,
     });
-    router.replace(pageAfterLogin(redirect, role));
+    const nextPage = pageAfterLogin(redirect, role);
+    startPageProgress(nextPage);
+    router.replace(nextPage);
     router.refresh();
   }
 

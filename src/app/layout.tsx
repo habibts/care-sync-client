@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Anek_Bangla, Source_Sans_3 } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
+import { PageProgress } from "@/components/layout/page-progress";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -33,6 +35,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="flex min-h-dvh flex-col antialiased">
         <ThemeProvider>
           <TooltipProvider>
+            {/* It reads the address, which pages built in advance only know in the browser */}
+            <Suspense>
+              <PageProgress />
+            </Suspense>
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />

@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { bookAppointment } from "@/app/actions/appointments";
+import { startPageProgress } from "@/components/layout/page-progress";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,7 +77,11 @@ export function BookingPanel({
         description: `${choice}.`,
         action: {
           label: "Log in",
-          onClick: () => router.push(`/login?redirect=${encodeURIComponent(`/doctors/${doctorId}`)}`),
+          onClick: () => {
+            const login = `/login?redirect=${encodeURIComponent(`/doctors/${doctorId}`)}`;
+            startPageProgress(login);
+            router.push(login);
+          },
         },
       });
       return;
@@ -98,6 +103,7 @@ export function BookingPanel({
       toast.success("Your time is reserved", {
         description: `${choice}. Pay within an hour to confirm it.`,
       });
+      startPageProgress("/dashboard/patient/appointments");
       router.push("/dashboard/patient/appointments");
     });
   };
