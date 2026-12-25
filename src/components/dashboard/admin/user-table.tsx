@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { changeRole } from "@/app/actions/admin";
 import { DataTable } from "@/components/dashboard/data-table";
@@ -78,7 +79,8 @@ export function UserTable({
       >
         {users.map((user) => {
           // While it's being saved, the row already shows the new role
-          const role = isSaving && change?.user.id === user.id ? change.role : user.role;
+          const isChanging = isSaving && change?.user.id === user.id;
+          const role = isChanging ? change.role : user.role;
           return (
             <tr key={user.id}>
               <td className="max-w-0 sm:max-w-none">
@@ -104,7 +106,12 @@ export function UserTable({
                   >
                     <SelectTrigger className="w-full" aria-label={`Role of ${user.name}`}>
                       {/* Label passed in so it shows before the page finishes loading */}
-                      <SelectValue>{roleLabels[role]}</SelectValue>
+                      <SelectValue>
+                        {roleLabels[role]}
+                        {isChanging && (
+                          <LoaderCircle className="animate-spin" aria-label="Saving the role" />
+                        )}
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {roles.map((option) => (

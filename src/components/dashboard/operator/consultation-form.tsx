@@ -18,10 +18,13 @@ type Row = Prescription["medicines"][number] & { key: number };
 /** The prescription, notes and file a doctor writes during a consultation. */
 export function ConsultationForm({
   visitId,
+  isBusy,
   isSaving,
   onComplete,
 }: {
   visitId: string;
+  /** Something else on the visit may be saving */
+  isBusy: boolean;
   isSaving: boolean;
   onComplete: (prescription: Prescription, file?: File) => void;
 }) {
@@ -146,7 +149,7 @@ export function ConsultationForm({
 
       <DocumentPicker label="Attach a file" file={file} onChange={setFile} />
 
-      <Button type="submit" size="lg" className="justify-self-start" disabled={isSaving}>
+      <Button type="submit" size="lg" className="justify-self-start" disabled={isBusy}>
         {isSaving ? "Saving…" : "Issue prescription and complete"}
       </Button>
     </form>

@@ -10,10 +10,13 @@ import { isHttpsUrl } from "@/lib/validation";
 /** Where the doctor adds the call link of an online visit. The patient sees it straight away. */
 export function VideoLinkForm({
   videoLink = "",
+  isBusy,
   isSaving,
   onSave,
 }: {
   videoLink?: string;
+  /** Something else on the visit may be saving */
+  isBusy: boolean;
   isSaving: boolean;
   onSave: (videoLink: string) => void;
 }) {
@@ -57,9 +60,9 @@ export function VideoLinkForm({
             type="submit"
             size="lg"
             variant={videoLink ? "outline" : "default"}
-            disabled={isSaving || link === videoLink}
+            disabled={isBusy || link === videoLink}
           >
-            {videoLink ? "Change link" : "Save link"}
+            {isSaving ? "Saving…" : videoLink ? "Change link" : "Save link"}
           </Button>
           {videoLink && <VideoCallButton href={videoLink} />}
         </div>

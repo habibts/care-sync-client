@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
+import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { completeVisit, saveVideoLink, updateVisit } from "@/app/actions/visits";
 import { AttachmentLink } from "@/components/dashboard/attachment-link";
@@ -21,18 +22,28 @@ export function VisitDetail({ visit }: { visit: PatientVisit }) {
   // Shown straight away while it's being saved, and put back if that fails
   const [attendance, showAttendance] = useOptimistic(visit.attendance);
 
+  // What is being saved, so only that button shows it
+  const [saving, showSaving] = useOptimistic<"attendance" | "start" | "link" | "visit" | null>(null);
+
   // The changed visit comes back together with the answer
-  const save = (change: () => Promise<ActionResult>, done?: string) =>
+  const save = (
+    what: NonNullable<typeof saving>,
+    change: () => Promise<ActionResult>,
+    done?: string,
+  ) =>
     startSaving(async () => {
+      showSaving(what);
       const result = await settle(change());
       if (!result.ok) toast.error("That wasn't saved", { description: result.message });
       else if (done) toast.success(done);
     });
   const mark = (value: Attendance) =>
-    save(() => {
+    save("attendance", () => {
       showAttendance(value);
       return updateVisit(visit._id, { attendance: value });
     });
+
+  const spinner = <LoaderCircle className="animate-spin" aria-label="Saving" />;
 
   return (
     <article className="surface animate-enter" aria-label={patient.name}>
@@ -100,9 +111,11 @@ export function VisitDetail({ visit }: { visit: PatientVisit }) {
           <VideoLinkForm
             key={visit._id}
             videoLink={visit.videoLink}
-            isSaving={isSaving}
+            isBusy={isSaving}
+            isSaving={saving === "link"}
             onSave={(videoLink) =>
               save(
+                "link",
                 () => saveVideoLink(visit._id, videoLink),
                 videoLink ? "Video link saved" : "Video link removed",
               )
@@ -128,6 +141,7 @@ export function VisitDetail({ visit }: { visit: PatientVisit }) {
                   disabled={isSaving}
                   onClick={() => mark("arrived")}
                 >
+                  {saving === "attendance" && attendance === "arrived" && spinner}
                   Arrived
                 </Button>
                 <Button
@@ -137,6 +151,7 @@ export function VisitDetail({ visit }: { visit: PatientVisit }) {
                   disabled={isSaving}
                   onClick={() => mark("no-show")}
                 >
+                  {saving === "attendance" && attendance === "no-show" && spinner}
                   Didn&apos;t come
                 </Button>
               </div>
@@ -144,9 +159,9 @@ export function VisitDetail({ visit }: { visit: PatientVisit }) {
                 size="lg"
                 className="mt-5"
                 disabled={isSaving || attendance !== "arrived"}
-                onClick={() => save(() => updateVisit(visit._id, { status: "in-progress" }))}
+                onClick={() => save("start", () => updateVisit(visit._id, { status: "in-progress" }))}
               >
-                Start consultation
+                {saving === "start" ? "Starting…" : "Start consultation"}
               </Button>
               {attendance !== "arrived" && (
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -159,9 +174,14 @@ export function VisitDetail({ visit }: { visit: PatientVisit }) {
           {status === "in-progress" && (
             <ConsultationForm
               visitId={visit._id}
-              isSaving={isSaving}
+              isBusy={isSaving}
+              isSaving={saving === "visit"}
               onComplete={(prescription, file) =>
-                save(() => completeVisit(visit._id, prescription, file), "Consultation completed")
+                save(
+                  "visit",
+                  () => completeVisit(visit._id, prescription, file),
+                  "Consultation completed",
+                )
               }
             />
           )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
+import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { updateDoctor } from "@/app/actions/admin";
 import {
@@ -26,10 +27,13 @@ export function DoctorRow({ doctor }: { doctor: ManagedDoctor }) {
   const [isSaving, startSaving] = useTransition();
   // The switch moves at once, and goes back by itself if saving fails
   const [hasBadge, setHasBadge] = useOptimistic(doctor.isVerifiedBadge);
+  // Which of the two is being saved, so only that one shows it
+  const [saving, showSaving] = useOptimistic<"badge" | "status" | null>(null);
   const badgeId = `badge-${doctor._id}`;
 
   const update = (change: Parameters<typeof updateDoctor>[1], message: string) =>
     startSaving(async () => {
+      showSaving(change.status ? "status" : "badge");
       if (change.isVerifiedBadge !== undefined) setHasBadge(change.isVerifiedBadge);
       const result = await settle(updateDoctor(doctor._id, change));
       if (result.ok) toast.success(message);
@@ -68,11 +72,15 @@ export function DoctorRow({ doctor }: { doctor: ManagedDoctor }) {
               />
               Verified badge
               <span className="sr-only"> for {doctor.name}</span>
+              {saving === "badge" && (
+                <LoaderCircle className="size-4 animate-spin" aria-label="Saving the badge" />
+              )}
             </label>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="outline" disabled={isSaving}>
-                  Suspend<span className="sr-only"> {doctor.name}</span>
+                  {saving === "status" ? "Suspending…" : "Suspend"}
+                  <span className="sr-only"> {doctor.name}</span>
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -103,7 +111,8 @@ export function DoctorRow({ doctor }: { doctor: ManagedDoctor }) {
             disabled={isSaving}
             onClick={() => update({ status: "active" }, `${doctor.name} is active again`)}
           >
-            Reactivate<span className="sr-only"> {doctor.name}</span>
+            {saving === "status" ? "Reactivating…" : "Reactivate"}
+            <span className="sr-only"> {doctor.name}</span>
           </Button>
         )}
       </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useState, useTransition } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { removeSlot, saveSlot, type SlotValues } from "@/app/actions/slots";
 import { DashboardHeading } from "@/components/dashboard/dashboard-shell";
@@ -148,9 +148,13 @@ function SlotRow({ slot, onEdit }: { slot: DoctorSlot; onEdit: () => void }) {
                 variant="ghost"
                 size="icon-lg"
                 disabled={isRemoving}
-                aria-label={`Remove ${time}`}
+                aria-label={isRemoving ? `Removing ${time}` : `Remove ${time}`}
               >
-                <Trash2 aria-hidden="true" />
+                {isRemoving ? (
+                  <LoaderCircle className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 aria-hidden="true" />
+                )}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>

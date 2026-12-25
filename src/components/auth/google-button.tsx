@@ -50,7 +50,7 @@ export function GoogleButton({ redirect }: { redirect: string }) {
             d="M12 4.77c1.76 0 3.35.61 4.6 1.8l3.43-3.43A11.97 11.97 0 0 0 1.33 6.6l4 3.1A7.18 7.18 0 0 1 12 4.77Z"
           />
         </svg>
-        Continue with Google
+        {isPending ? "Opening Google…" : "Continue with Google"}
       </Button>
       <p className="my-6 flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
         or use your email

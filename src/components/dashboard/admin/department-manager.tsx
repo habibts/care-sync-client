@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { removeDepartment, saveDepartment } from "@/app/actions/admin";
 import { DepartmentForm } from "@/components/dashboard/admin/department-form";
@@ -128,9 +128,13 @@ function DepartmentRow({ department, onEdit }: { department: Department; onEdit:
                 variant="ghost"
                 size="icon-lg"
                 disabled={isRemoving}
-                aria-label={`Remove ${name}`}
+                aria-label={isRemoving ? `Removing ${name}` : `Remove ${name}`}
               >
-                <Trash2 aria-hidden="true" />
+                {isRemoving ? (
+                  <LoaderCircle className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Trash2 aria-hidden="true" />
+                )}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
